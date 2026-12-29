@@ -1,0 +1,939 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Cadence API - Voice-native sales call simulator
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: scenarios
+    description: Scenario operations
+  - name: calls
+    description: Call operations
+  - name: users
+    description: User operations
+  - name: companies
+    description: Company operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /scenarios:
+    get:
+      operationId: listScenarios
+      tags: [scenarios]
+      summary: List all scenarios
+      parameters:
+        - name: callType
+          in: query
+          schema:
+            type: string
+        - name: difficulty
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Scenarios list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Scenario"
+
+  /scenarios/recommendations:
+    get:
+      operationId: getScenarioRecommendations
+      tags: [scenarios]
+      summary: Get recommended scenarios for the user
+      responses:
+        "200":
+          description: Recommended scenarios
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Scenario"
+
+  /scenarios/{slug}:
+    get:
+      operationId: getScenario
+      tags: [scenarios]
+      summary: Get scenario by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Scenario details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Scenario"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /companies:
+    get:
+      operationId: listCompanies
+      tags: [companies]
+      summary: List all companies
+      parameters:
+        - name: industry
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Companies list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Company"
+
+  /companies/random:
+    get:
+      operationId: getRandomCompany
+      tags: [companies]
+      summary: Get a random company and buyer role for Hot Seat mode
+      responses:
+        "200":
+          description: Random company with assigned role
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HotSeatAssignment"
+
+  /companies/{slug}:
+    get:
+      operationId: getCompany
+      tags: [companies]
+      summary: Get company profile with leaderboard
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Company profile with leaderboard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyProfile"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /calls:
+    get:
+      operationId: listCalls
+      tags: [calls]
+      summary: List user's calls
+      parameters:
+        - name: scenarioId
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Calls list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CallWithScenario"
+    post:
+      operationId: createCall
+      tags: [calls]
+      summary: Start a new call
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCallBody"
+      responses:
+        "201":
+          description: Created call
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Call"
+
+  /calls/{id}:
+    get:
+      operationId: getCall
+      tags: [calls]
+      summary: Get call by ID (authenticated user's own call)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Call with full details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CallDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /calls/{id}/end:
+    post:
+      operationId: endCall
+      tags: [calls]
+      summary: End a call and trigger evaluation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Ended call with evaluation started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Call"
+
+  /calls/{id}/speak:
+    post:
+      operationId: sendTurn
+      tags: [calls]
+      summary: Send a push-to-talk audio turn (STT -> Claude -> TTS)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/SendTurnBody"
+      responses:
+        "200":
+          description: Prospect response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TurnResponse"
+
+  /calls/public/{shareId}:
+    get:
+      operationId: getPublicCall
+      tags: [calls]
+      summary: Get public call share page (no auth required)
+      parameters:
+        - name: shareId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Public call detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicCallDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /users/me:
+    get:
+      operationId: getMe
+      tags: [users]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /users/me/stats:
+    get:
+      operationId: getMyStats
+      tags: [users]
+      summary: Get user statistics
+      responses:
+        "200":
+          description: User stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserStats"
+
+  /users/me/streak:
+    get:
+      operationId: getMyStreak
+      tags: [users]
+      summary: Get user practice streak
+      responses:
+        "200":
+          description: Streak info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreakInfo"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    ColorPalette:
+      type: object
+      properties:
+        primary:
+          type: string
+        secondary:
+          type: string
+        tertiary:
+          type: string
+      required:
+        - primary
+        - secondary
+        - tertiary
+
+    Scenario:
+      type: object
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        title:
+          type: string
+        callType:
+          type: string
+        difficulty:
+          type: string
+        personaName:
+          type: string
+        personaTitle:
+          type: string
+        company:
+          type: string
+        companyDetail:
+          type: string
+        scenarioSetup:
+          type: string
+        successCriteria:
+          type: array
+          items:
+            type: string
+        context:
+          type: string
+        watchOut:
+          type: array
+          items:
+            type: string
+        colorPalette:
+          $ref: "#/components/schemas/ColorPalette"
+        voiceId:
+          type: string
+      required:
+        - id
+        - slug
+        - title
+        - callType
+        - difficulty
+        - personaName
+        - personaTitle
+        - company
+        - companyDetail
+        - scenarioSetup
+        - successCriteria
+        - context
+        - watchOut
+        - colorPalette
+        - voiceId
+
+    BuyerRole:
+      type: object
+      properties:
+        title:
+          type: string
+        seniority:
+          type: string
+        context:
+          type: string
+        likelyObjections:
+          type: array
+          items:
+            type: string
+        talkTrackTips:
+          type: array
+          items:
+            type: string
+      required:
+        - title
+        - seniority
+        - context
+        - likelyObjections
+        - talkTrackTips
+
+    SellSideData:
+      type: object
+      properties:
+        products:
+          type: array
+          items:
+            type: string
+        valueProposition:
+          type: string
+        targetCustomer:
+          type: string
+        pricingModel:
+          type: string
+        competitors:
+          type: array
+          items:
+            type: string
+        deepQuestionsForProspect:
+          type: array
+          items:
+            type: string
+      required:
+        - products
+        - valueProposition
+        - targetCustomer
+        - pricingModel
+        - competitors
+        - deepQuestionsForProspect
+
+    Company:
+      type: object
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        name:
+          type: string
+        industry:
+          type: string
+        headcount:
+          type: string
+        fundingStage:
+          type: string
+        description:
+          type: string
+        painPoints:
+          type: array
+          items:
+            type: string
+        buyerRoles:
+          type: array
+          items:
+            $ref: "#/components/schemas/BuyerRole"
+        brandColor:
+          type: string
+        sellSideData:
+          $ref: "#/components/schemas/SellSideData"
+          nullable: true
+      required:
+        - id
+        - slug
+        - name
+        - industry
+        - headcount
+        - fundingStage
+        - description
+        - painPoints
+        - buyerRoles
+        - brandColor
+
+    LeaderboardEntry:
+      type: object
+      properties:
+        callId:
+          type: integer
+        maskedUserId:
+          type: string
+          description: Partially masked user ID for privacy (e.g. "user_ab...xyz")
+        overallScore:
+          type: number
+          nullable: true
+        callType:
+          type: string
+          description: Scenario call type (e.g. cold_call, discovery, demo)
+        buyerRoleTitle:
+          type: string
+          nullable: true
+          description: The buyer persona role title used in this call
+        productPitch:
+          type: string
+          nullable: true
+          description: The product pitch description used in this call
+        startedAt:
+          type: string
+          format: date-time
+      required:
+        - callId
+        - maskedUserId
+        - startedAt
+        - callType
+
+    CompanyProfile:
+      type: object
+      properties:
+        company:
+          $ref: "#/components/schemas/Company"
+        leaderboard:
+          type: array
+          items:
+            $ref: "#/components/schemas/LeaderboardEntry"
+      required:
+        - company
+        - leaderboard
+
+    HotSeatAssignment:
+      type: object
+      properties:
+        company:
+          $ref: "#/components/schemas/Company"
+        assignedRole:
+          $ref: "#/components/schemas/BuyerRole"
+      required:
+        - company
+        - assignedRole
+
+    Call:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        scenarioId:
+          type: integer
+        companyId:
+          type: integer
+          nullable: true
+        companyName:
+          type: string
+          nullable: true
+          description: Name of the company this call was practiced against (if any)
+        companySlug:
+          type: string
+          nullable: true
+          description: URL slug of the company this call was practiced against (if any)
+        companyBrandColor:
+          type: string
+          nullable: true
+          description: Brand color hex of the company this call was practiced against (if any)
+        companyHeadcount:
+          type: string
+          nullable: true
+          description: Headcount string of the company this call was practiced against (if any)
+        companyFundingStage:
+          type: string
+          nullable: true
+          description: Funding stage of the company this call was practiced against (if any)
+        sellSideCompanyId:
+          type: integer
+          nullable: true
+          description: ID of the sell-side company the rep is representing (if any)
+        sellSideCompanyName:
+          type: string
+          nullable: true
+          description: Name of the sell-side company the rep is representing (if any)
+        sellSideBriefSnapshot:
+          $ref: "#/components/schemas/SellSideData"
+          nullable: true
+          description: Snapshot of the sell-side one-pager as shown at call time (preserved for historical coaching)
+        buyerRoleTitle:
+          type: string
+          nullable: true
+          description: Buyer persona role title used in this call (if any)
+        productPitch:
+          type: string
+          nullable: true
+        shareId:
+          type: string
+        status:
+          type: string
+          enum: [active, ended, evaluated]
+        startedAt:
+          type: string
+          format: date-time
+        endedAt:
+          type: string
+          format: date-time
+          nullable: true
+        durationSeconds:
+          type: integer
+          nullable: true
+        overallScore:
+          type: number
+          nullable: true
+      required:
+        - id
+        - userId
+        - scenarioId
+        - shareId
+        - status
+        - startedAt
+
+    CallWithScenario:
+      allOf:
+        - $ref: "#/components/schemas/Call"
+        - type: object
+          properties:
+            scenario:
+              $ref: "#/components/schemas/Scenario"
+          required:
+            - scenario
+
+    Turn:
+      type: object
+      properties:
+        id:
+          type: integer
+        callId:
+          type: integer
+        role:
+          type: string
+          enum: [user, prospect]
+        content:
+          type: string
+        audioUrl:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - callId
+        - role
+        - content
+        - createdAt
+
+    ScoreDetail:
+      type: object
+      properties:
+        overallScore:
+          type: number
+        verdict:
+          type: string
+        rapport:
+          type: number
+        discoveryQuality:
+          type: number
+        valueArticulation:
+          type: number
+        objectionHandling:
+          type: number
+        painIdentification:
+          type: number
+        nextSteps:
+          type: number
+        rapportJustification:
+          type: string
+        discoveryJustification:
+          type: string
+        valueJustification:
+          type: string
+        objectionJustification:
+          type: string
+        painJustification:
+          type: string
+        nextStepsJustification:
+          type: string
+        meddicMetrics:
+          type: boolean
+        meddicEconomicBuyer:
+          type: boolean
+        meddicDecisionCriteria:
+          type: boolean
+        meddicDecisionProcess:
+          type: boolean
+        meddicIdentifyPain:
+          type: boolean
+        meddicChampion:
+          type: boolean
+        spinSituation:
+          type: integer
+        spinProblem:
+          type: integer
+        spinImplication:
+          type: integer
+        spinNeedPayoff:
+          type: integer
+        improvements:
+          type: array
+          items:
+            $ref: "#/components/schemas/Improvement"
+        transcriptAnnotations:
+          type: array
+          items:
+            $ref: "#/components/schemas/TranscriptAnnotation"
+        outroMessage:
+          type: string
+      required:
+        - overallScore
+        - verdict
+        - rapport
+        - discoveryQuality
+        - valueArticulation
+        - objectionHandling
+        - painIdentification
+        - nextSteps
+        - improvements
+        - transcriptAnnotations
+        - outroMessage
+
+    Improvement:
+      type: object
+      properties:
+        category:
+          type: string
+        whatYouSaid:
+          type: string
+        whatToTryInstead:
+          type: string
+        whyItMatters:
+          type: string
+        turnId:
+          type: integer
+          nullable: true
+      required:
+        - category
+        - whatYouSaid
+        - whatToTryInstead
+        - whyItMatters
+
+    TranscriptAnnotation:
+      type: object
+      properties:
+        turnId:
+          type: integer
+        type:
+          type: string
+          enum: [strong, weak]
+        reason:
+          type: string
+        suggestion:
+          type: string
+          nullable: true
+      required:
+        - turnId
+        - type
+        - reason
+
+    CallDetail:
+      allOf:
+        - $ref: "#/components/schemas/Call"
+        - type: object
+          properties:
+            scenario:
+              $ref: "#/components/schemas/Scenario"
+            turns:
+              type: array
+              items:
+                $ref: "#/components/schemas/Turn"
+            scoreDetail:
+              $ref: "#/components/schemas/ScoreDetail"
+              nullable: true
+          required:
+            - scenario
+            - turns
+
+    PublicCallDetail:
+      type: object
+      properties:
+        call:
+          $ref: "#/components/schemas/Call"
+        scenario:
+          $ref: "#/components/schemas/Scenario"
+        turns:
+          type: array
+          items:
+            $ref: "#/components/schemas/Turn"
+        scoreDetail:
+          $ref: "#/components/schemas/ScoreDetail"
+        userName:
+          type: string
+      required:
+        - call
+        - scenario
+        - turns
+        - scoreDetail
+        - userName
+
+    SendTurnBody:
+      type: object
+      properties:
+        audio:
+          type: string
+          format: binary
+      required:
+        - audio
+
+    TurnResponse:
+      type: object
+      properties:
+        userTurn:
+          $ref: "#/components/schemas/Turn"
+        prospectTurn:
+          $ref: "#/components/schemas/Turn"
+        audioUrl:
+          type: string
+          nullable: true
+        callEnded:
+          type: boolean
+      required:
+        - userTurn
+        - prospectTurn
+        - callEnded
+
+    CreateCallBody:
+      type: object
+      properties:
+        scenarioId:
+          type: integer
+        companyId:
+          type: integer
+          nullable: true
+        sellSideCompanyId:
+          type: integer
+          nullable: true
+        productPitch:
+          type: string
+          nullable: true
+        buyerRoleTitle:
+          type: string
+          nullable: true
+      required:
+        - scenarioId
+
+    UserProfile:
+      type: object
+      properties:
+        userId:
+          type: string
+        firstName:
+          type: string
+          nullable: true
+        lastName:
+          type: string
+          nullable: true
+        streak:
+          type: integer
+        totalCalls:
+          type: integer
+        lastCallScore:
+          type: number
+          nullable: true
+        lastCallScenario:
+          type: string
+          nullable: true
+      required:
+        - userId
+        - streak
+        - totalCalls
+
+    UserStats:
+      type: object
+      properties:
+        callsCompleted:
+          type: integer
+        averageScore:
+          type: number
+          nullable: true
+        topGrowthArea:
+          type: string
+          nullable: true
+        trendVsLastWeek:
+          type: number
+          nullable: true
+        recentScores:
+          type: array
+          items:
+            type: number
+      required:
+        - callsCompleted
+        - recentScores
+
+    StreakInfo:
+      type: object
+      properties:
+        currentStreak:
+          type: integer
+        longestStreak:
+          type: integer
+        lastPracticeDate:
+          type: string
+          format: date
+          nullable: true
+      required:
+        - currentStreak
+        - longestStreak
