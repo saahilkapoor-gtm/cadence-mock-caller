@@ -79,16 +79,16 @@
   --elevate-2: rgba(0,0,0, .08);
 
   /* Cadence dark-first theme — same values for light and dark since app is always dark */
-  --background: 0 0% 7%;       /* #121212 */
+  --background: 0 0% 7%;       /* #14110e */
   --foreground: 0 0% 100%;     /* #ffffff */
-  --border: 0 0% 15.7%;        /* #282828 */
-  --card: 0 0% 9.4%;           /* #181818 */
+  --border: 0 0% 15.7%;        /* #2b251f */
+  --card: 0 0% 9.4%;           /* #1d1915 */
   --card-foreground: 0 0% 100%;
   --card-border: 0 0% 15.7%;
   --sidebar: 0 0% 9.4%;
   --sidebar-foreground: 0 0% 100%;
   --sidebar-border: 0 0% 15.7%;
-  --sidebar-primary: 141 73% 42%;   /* #1db954 */
+  --sidebar-primary: 141 73% 42%;   /* #ff5b33 */
   --sidebar-primary-foreground: 0 0% 0%;
   --sidebar-accent: 0 0% 15.7%;
   --sidebar-accent-foreground: 0 0% 65%;
@@ -96,13 +96,13 @@
   --popover: 0 0% 9.4%;
   --popover-foreground: 0 0% 100%;
   --popover-border: 0 0% 15.7%;
-  --primary: 141 73% 42%;      /* #1db954 Spotify green */
+  --primary: 141 73% 42%;      /* #ff5b33 Spotify green */
   --primary-foreground: 0 0% 0%;
-  --secondary: 0 0% 15.7%;    /* #282828 */
+  --secondary: 0 0% 15.7%;    /* #2b251f */
   --secondary-foreground: 0 0% 100%;
   --muted: 0 0% 15.7%;
-  --muted-foreground: 0 0% 65%;    /* #a7a7a7 */
-  --accent: 0 0% 24.3%;       /* #3e3e3e */
+  --muted-foreground: 0 0% 65%;    /* #bfb2a2 */
+  --accent: 0 0% 24.3%;       /* #40372e */
   --accent-foreground: 0 0% 100%;
   --destructive: 0 70% 60%;
   --destructive-foreground: 0 0% 100%;
@@ -114,7 +114,7 @@
   --chart-4: 271 91% 65%;
   --chart-5: 0 84% 60%;
 
-  --app-font-sans: 'Inter', sans-serif;
+  --app-font-sans: 'Instrument Sans', 'Inter', sans-serif;
   --app-font-serif: Georgia, serif;
   --app-font-mono: Menlo, monospace;
   --radius: .5rem; /* 8px */
@@ -337,3 +337,6 @@
     inset: -1px;
   }
 }
+/* Display face and warm paper-white type */
+:root { --color-white: #f7f0e4; }
+h1, h2, h3 { font-family: 'Bricolage Grotesque', var(--app-font-sans); letter-spacing: -0.02em; }
