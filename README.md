@@ -1,5 +1,7 @@
 # Cadence: mock sales call simulator
 
+**[Try the live demo](https://saahilkapoorr.github.io/demos/cadence/)** (no login, made-up data, saved only in your browser)
+
 Practice cold calls by voice against an AI prospect, then get coaching feedback after each call.
 
 ![Walkthrough: pick a scenario, run the call, read the score](docs/demo.gif)
