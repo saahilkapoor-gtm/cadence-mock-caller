@@ -25,7 +25,7 @@ const scenarios = [
       "Don't pitch immediately — ask for permission first",
       "He'll say 'I'm not interested' — have a response ready",
     ],
-    colorPalette: { primary: "#1db954", secondary: "#006621", tertiary: "#004d1a" },
+    colorPalette: { primary: "#ff5b33", secondary: "#8a2a12", tertiary: "#004d1a" },
     voiceId: "pNInz6obpgDQGcFmaJgB",
     prospectSystemPrompt: `You are Marcus Chen, VP of Sales at TechFlow Inc, a 250-person B2B SaaS company. You are being cold called during a busy quarter-end. You are skeptical, slightly annoyed, but professional.
 

@@ -5,6 +5,7 @@ import { publishableKeyFromHost } from "@clerk/react/internal";
 import { shadcn } from "@clerk/themes";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { DEMO_AUTH } from "@/lib/auth";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import Simulate from "@/pages/Simulate";
@@ -25,10 +26,9 @@ const queryClient = new QueryClient({
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-const clerkPubKey = publishableKeyFromHost(
-  window.location.hostname,
-  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
-);
+const clerkPubKey = DEMO_AUTH
+  ? ""
+  : publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 
@@ -42,48 +42,48 @@ const clerkAppearance = {
   theme: shadcn,
   cssLayerName: "clerk",
   variables: {
-    colorPrimary: "#1db954",
+    colorPrimary: "#ff5b33",
     colorForeground: "#ffffff",
-    colorMutedForeground: "#a7a7a7",
+    colorMutedForeground: "#bfb2a2",
     colorDanger: "#e84c4c",
-    colorBackground: "#121212",
-    colorInput: "#282828",
+    colorBackground: "#14110e",
+    colorInput: "#2b251f",
     colorInputForeground: "#ffffff",
-    colorNeutral: "#535353",
+    colorNeutral: "#75685b",
     fontFamily: "'Inter', system-ui, sans-serif",
     borderRadius: "8px",
   },
   elements: {
     rootBox: "w-full flex justify-center",
     cardBox: "rounded-2xl w-[440px] max-w-full overflow-hidden shadow-2xl",
-    card: "!bg-[#181818] !border-0 !shadow-none !rounded-none",
-    footer: "!bg-[#181818] !border-0 !shadow-none !rounded-none",
+    card: "!bg-[#1d1915] !border-0 !shadow-none !rounded-none",
+    footer: "!bg-[#1d1915] !border-0 !shadow-none !rounded-none",
     headerTitle: "text-white font-bold",
-    headerSubtitle: "text-[#a7a7a7]",
+    headerSubtitle: "text-[#bfb2a2]",
     socialButtonsBlockButton:
-      "!bg-[#282828] !border-[#535353] text-white hover:!bg-[#3e3e3e]",
+      "!bg-[#2b251f] !border-[#75685b] text-white hover:!bg-[#40372e]",
     socialButtonsBlockButtonText: "text-white",
-    formFieldLabel: "text-[#a7a7a7] text-sm",
-    formFieldInput: "!bg-[#282828] !border-[#535353] text-white",
+    formFieldLabel: "text-[#bfb2a2] text-sm",
+    formFieldInput: "!bg-[#2b251f] !border-[#75685b] text-white",
     formButtonPrimary:
-      "!bg-[#1db954] hover:!bg-[#1ed760] !text-black font-semibold",
-    footerActionLink: "!text-[#1db954] hover:!text-[#1ed760]",
-    footerActionText: "text-[#a7a7a7]",
-    dividerText: "text-[#535353]",
-    dividerLine: "bg-[#535353]",
+      "!bg-[#ff5b33] hover:!bg-[#ff7a57] !text-black font-semibold",
+    footerActionLink: "!text-[#ff5b33] hover:!text-[#ff7a57]",
+    footerActionText: "text-[#bfb2a2]",
+    dividerText: "text-[#75685b]",
+    dividerLine: "bg-[#75685b]",
     identityPreviewText: "text-white",
-    identityPreviewEditButton: "text-[#1db954]",
+    identityPreviewEditButton: "text-[#ff5b33]",
     alternativeMethodsBlockButton:
-      "!bg-[#282828] !border-[#535353] text-white",
+      "!bg-[#2b251f] !border-[#75685b] text-white",
   },
 };
 
 function AuthPage({ mode }: { mode: "sign-in" | "sign-up" }) {
   return (
-    <div className="min-h-screen bg-[#121212] flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen bg-[#14110e] flex flex-col items-center justify-center p-4">
       <div className="mb-8 text-center">
         <div className="flex items-center justify-center gap-2 mb-2">
-          <div className="w-8 h-8 rounded-full bg-[#1db954] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-full bg-[#ff5b33] flex items-center justify-center">
             <svg viewBox="0 0 24 24" className="w-4 h-4 fill-black">
               <path d="M12 3a9 9 0 100 18A9 9 0 0012 3zm-.75 12.75v-7.5l6 3.75-6 3.75z" />
             </svg>
@@ -92,7 +92,7 @@ function AuthPage({ mode }: { mode: "sign-in" | "sign-up" }) {
             Cadence
           </span>
         </div>
-        <p className="text-[#a7a7a7] text-sm">
+        <p className="text-[#bfb2a2] text-sm">
           Voice-native sales call simulator
         </p>
       </div>
@@ -114,12 +114,17 @@ function AuthPage({ mode }: { mode: "sign-in" | "sign-up" }) {
 }
 
 function AuthGate({ children }: { children: React.ReactNode }) {
+  // No Clerk keys: everyone is the demo rep.
+  return DEMO_AUTH ? <>{children}</> : <ClerkGate>{children}</ClerkGate>;
+}
+
+function ClerkGate({ children }: { children: React.ReactNode }) {
   const { isSignedIn, isLoaded } = useAuth();
 
   if (!isLoaded) {
     return (
-      <div className="min-h-screen bg-[#121212] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-[#1db954] border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#14110e] flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-[#ff5b33] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -199,6 +204,17 @@ function Router() {
 
 function ClerkProviderWithRoutes() {
   const [, setLocation] = useLocation();
+
+  if (DEMO_AUTH) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <Router />
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    );
+  }
 
   return (
     <ClerkProvider
