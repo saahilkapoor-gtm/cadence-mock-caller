@@ -443,7 +443,7 @@ export default function Companies() {
 
   return (
     <div
-      className="min-h-screen bg-[#121212] text-white"
+      className="min-h-screen bg-[#14110e] text-white"
       onClick={() => {
         setHeadcountOpen(false);
         setFundingOpen(false);
@@ -451,29 +451,29 @@ export default function Companies() {
       }}
     >
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-[#121212]/90 backdrop-blur border-b border-[#282828]">
+      <header className="sticky top-0 z-50 bg-[#14110e]/90 backdrop-blur border-b border-[#2b251f]">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate(`${basePath}/`)}
               className="flex items-center gap-2 hover:opacity-80 transition-opacity"
             >
-              <div className="w-7 h-7 rounded-full bg-[#1db954] flex items-center justify-center">
+              <div className="w-7 h-7 rounded-full bg-[#ff5b33] flex items-center justify-center">
                 <Mic className="w-3.5 h-3.5 text-black" />
               </div>
               <span className="font-bold text-base tracking-tight">Cadence</span>
             </button>
-            <span className="text-[#535353]">/</span>
-            <span className="text-[#a7a7a7] text-sm font-medium">Companies</span>
+            <span className="text-[#75685b]">/</span>
+            <span className="text-[#bfb2a2] text-sm font-medium">Companies</span>
           </div>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#535353]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#75685b]" />
             <input
               type="text"
               placeholder="Search companies..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="bg-[#282828] text-white text-sm pl-9 pr-4 py-2 rounded-full border border-[#3e3e3e] focus:border-[#1db954] outline-none w-56 transition-colors"
+              className="bg-[#2b251f] text-white text-sm pl-9 pr-4 py-2 rounded-full border border-[#40372e] focus:border-[#ff5b33] outline-none w-56 transition-colors"
             />
           </div>
         </div>
@@ -483,10 +483,10 @@ export default function Companies() {
         {/* Hero */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
           <h1 className="text-3xl font-bold mb-2 flex items-center gap-2">
-            <Building2 className="w-8 h-8 text-[#1db954]" />
+            <Building2 className="w-8 h-8 text-[#ff5b33]" />
             Company Arena
           </h1>
-          <p className="text-[#a7a7a7]">
+          <p className="text-[#bfb2a2]">
             {companies?.length ?? "—"} real B2B companies with detailed buyer personas. Pick one and
             practice your pitch.
           </p>
@@ -497,7 +497,7 @@ export default function Companies() {
           {/* Saved presets row */}
           {(presets.length > 0 || activeFilterCount > 0 || search.trim() !== "") && (
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[#535353] text-xs flex items-center gap-1">
+              <span className="text-[#75685b] text-xs flex items-center gap-1">
                 <Bookmark className="w-3 h-3" />
                 Presets
               </span>
@@ -511,7 +511,7 @@ export default function Companies() {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.85 }}
                     transition={{ duration: 0.15 }}
-                    className="flex items-center gap-1 pl-3 pr-1.5 py-1 rounded-full bg-[#282828] border border-[#3e3e3e] hover:border-[#535353] text-xs text-[#a7a7a7] group"
+                    className="flex items-center gap-1 pl-3 pr-1.5 py-1 rounded-full bg-[#2b251f] border border-[#40372e] hover:border-[#75685b] text-xs text-[#bfb2a2] group"
                   >
                     <button
                       onClick={() => applyPreset(preset)}
@@ -521,7 +521,7 @@ export default function Companies() {
                     </button>
                     <button
                       onClick={() => deletePreset(preset.id)}
-                      className="w-4 h-4 flex items-center justify-center rounded-full text-[#535353] hover:text-white hover:bg-[#535353] transition-colors"
+                      className="w-4 h-4 flex items-center justify-center rounded-full text-[#75685b] hover:text-white hover:bg-[#75685b] transition-colors"
                       title="Delete preset"
                     >
                       <X className="w-2.5 h-2.5" />
@@ -549,19 +549,19 @@ export default function Companies() {
                     }}
                     placeholder="Preset name…"
                     maxLength={32}
-                    className="bg-[#282828] border border-[#1db954] text-white text-xs rounded-full px-3 py-1 outline-none w-36 placeholder:text-[#535353]"
+                    className="bg-[#2b251f] border border-[#ff5b33] text-white text-xs rounded-full px-3 py-1 outline-none w-36 placeholder:text-[#75685b]"
                   />
                   <button
                     onClick={confirmSavePreset}
                     disabled={!presetNameInput.trim()}
-                    className="w-6 h-6 flex items-center justify-center rounded-full bg-[#1db954] text-black disabled:opacity-40 hover:bg-[#1ed760] transition-colors"
+                    className="w-6 h-6 flex items-center justify-center rounded-full bg-[#ff5b33] text-black disabled:opacity-40 hover:bg-[#ff7a57] transition-colors"
                     title="Save preset"
                   >
                     <Check className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => { setSavingPreset(false); setPresetNameInput(""); }}
-                    className="w-6 h-6 flex items-center justify-center rounded-full bg-[#282828] text-[#535353] hover:text-white transition-colors"
+                    className="w-6 h-6 flex items-center justify-center rounded-full bg-[#2b251f] text-[#75685b] hover:text-white transition-colors"
                     title="Cancel"
                   >
                     <X className="w-3 h-3" />
@@ -571,7 +571,7 @@ export default function Companies() {
                 (activeFilterCount > 0 || search.trim() !== "") && (
                   <button
                     onClick={openSavePreset}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs text-[#535353] border border-dashed border-[#3e3e3e] hover:border-[#535353] hover:text-[#a7a7a7] transition-colors"
+                    className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs text-[#75685b] border border-dashed border-[#40372e] hover:border-[#75685b] hover:text-[#bfb2a2] transition-colors"
                   >
                     <Bookmark className="w-3 h-3" />
                     Save preset
@@ -593,8 +593,8 @@ export default function Companies() {
                 }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                   headcountFilter !== "All"
-                    ? "bg-[#1db954] text-black"
-                    : "bg-[#282828] text-[#a7a7a7] hover:bg-[#3e3e3e] hover:text-white"
+                    ? "bg-[#ff5b33] text-black"
+                    : "bg-[#2b251f] text-[#bfb2a2] hover:bg-[#40372e] hover:text-white"
                 }`}
               >
                 <Users className="w-3 h-3" />
@@ -602,7 +602,7 @@ export default function Companies() {
                 <ChevronDown className="w-3 h-3" />
               </button>
               {headcountOpen && (
-                <div className="absolute top-full mt-1 left-0 z-40 bg-[#1e1e1e] border border-[#3e3e3e] rounded-xl shadow-xl overflow-hidden min-w-[180px]">
+                <div className="absolute top-full mt-1 left-0 z-40 bg-[#221d18] border border-[#40372e] rounded-xl shadow-xl overflow-hidden min-w-[180px]">
                   {HEADCOUNT_BUCKETS.map((bucket) => (
                     <button
                       key={bucket}
@@ -612,8 +612,8 @@ export default function Companies() {
                       }}
                       className={`w-full text-left px-4 py-2.5 text-xs transition-colors ${
                         headcountFilter === bucket
-                          ? "text-[#1db954] bg-[#282828]"
-                          : "text-[#a7a7a7] hover:bg-[#282828] hover:text-white"
+                          ? "text-[#ff5b33] bg-[#2b251f]"
+                          : "text-[#bfb2a2] hover:bg-[#2b251f] hover:text-white"
                       }`}
                     >
                       {bucket}
@@ -633,8 +633,8 @@ export default function Companies() {
                 }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                   fundingFilter !== "All"
-                    ? "bg-[#1db954] text-black"
-                    : "bg-[#282828] text-[#a7a7a7] hover:bg-[#3e3e3e] hover:text-white"
+                    ? "bg-[#ff5b33] text-black"
+                    : "bg-[#2b251f] text-[#bfb2a2] hover:bg-[#40372e] hover:text-white"
                 }`}
               >
                 <TrendingUp className="w-3 h-3" />
@@ -642,7 +642,7 @@ export default function Companies() {
                 <ChevronDown className="w-3 h-3" />
               </button>
               {fundingOpen && (
-                <div className="absolute top-full mt-1 left-0 z-40 bg-[#1e1e1e] border border-[#3e3e3e] rounded-xl shadow-xl overflow-hidden min-w-[160px]">
+                <div className="absolute top-full mt-1 left-0 z-40 bg-[#221d18] border border-[#40372e] rounded-xl shadow-xl overflow-hidden min-w-[160px]">
                   {FUNDING_BUCKETS.map((bucket) => (
                     <button
                       key={bucket}
@@ -652,8 +652,8 @@ export default function Companies() {
                       }}
                       className={`w-full text-left px-4 py-2.5 text-xs transition-colors ${
                         fundingFilter === bucket
-                          ? "text-[#1db954] bg-[#282828]"
-                          : "text-[#a7a7a7] hover:bg-[#282828] hover:text-white"
+                          ? "text-[#ff5b33] bg-[#2b251f]"
+                          : "text-[#bfb2a2] hover:bg-[#2b251f] hover:text-white"
                       }`}
                     >
                       {bucket}
@@ -673,8 +673,8 @@ export default function Companies() {
                 }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                   sortOption !== DEFAULT_SORT
-                    ? "bg-[#1db954] text-black"
-                    : "bg-[#282828] text-[#a7a7a7] hover:bg-[#3e3e3e] hover:text-white"
+                    ? "bg-[#ff5b33] text-black"
+                    : "bg-[#2b251f] text-[#bfb2a2] hover:bg-[#40372e] hover:text-white"
                 }`}
               >
                 <ArrowUpDown className="w-3 h-3" />
@@ -682,7 +682,7 @@ export default function Companies() {
                 <ChevronDown className="w-3 h-3" />
               </button>
               {sortOpen && (
-                <div className="absolute top-full mt-1 left-0 z-40 bg-[#1e1e1e] border border-[#3e3e3e] rounded-xl shadow-xl overflow-hidden min-w-[190px]">
+                <div className="absolute top-full mt-1 left-0 z-40 bg-[#221d18] border border-[#40372e] rounded-xl shadow-xl overflow-hidden min-w-[190px]">
                   {SORT_OPTIONS.map((opt) => (
                     <button
                       key={opt.value}
@@ -692,8 +692,8 @@ export default function Companies() {
                       }}
                       className={`w-full text-left px-4 py-2.5 text-xs transition-colors ${
                         sortOption === opt.value
-                          ? "text-[#1db954] bg-[#282828]"
-                          : "text-[#a7a7a7] hover:bg-[#282828] hover:text-white"
+                          ? "text-[#ff5b33] bg-[#2b251f]"
+                          : "text-[#bfb2a2] hover:bg-[#2b251f] hover:text-white"
                       }`}
                     >
                       {opt.label}
@@ -707,7 +707,7 @@ export default function Companies() {
             {(activeFilterCount > 0 || search.trim() !== "") && (
               <button
                 onClick={resetToDefaults}
-                className="px-3 py-1.5 rounded-full text-xs font-medium text-[#535353] hover:text-white transition-colors"
+                className="px-3 py-1.5 rounded-full text-xs font-medium text-[#75685b] hover:text-white transition-colors"
               >
                 Reset to defaults
               </button>
@@ -715,7 +715,7 @@ export default function Companies() {
 
             {/* Result count */}
             {!isLoading && (
-              <span className="text-[#535353] text-xs ml-auto">
+              <span className="text-[#75685b] text-xs ml-auto">
                 {filtered.length} of {companies?.length ?? 0} companies
               </span>
             )}
@@ -730,7 +730,7 @@ export default function Companies() {
                 className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
                   industryFilter === ind
                     ? "bg-white text-black"
-                    : "bg-[#282828] text-[#a7a7a7] hover:bg-[#3e3e3e] hover:text-white"
+                    : "bg-[#2b251f] text-[#bfb2a2] hover:bg-[#40372e] hover:text-white"
                 }`}
               >
                 {ind}
@@ -743,7 +743,7 @@ export default function Companies() {
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {Array.from({ length: 12 }).map((_, i) => (
-              <div key={i} className="bg-[#181818] rounded-2xl h-44 animate-pulse border border-[#282828]" />
+              <div key={i} className="bg-[#1d1915] rounded-2xl h-44 animate-pulse border border-[#2b251f]" />
             ))}
           </div>
         ) : (
@@ -754,7 +754,7 @@ export default function Companies() {
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
           >
             {sorted.map((company, i) => {
-              const color = company.brandColor || INDUSTRY_COLORS[company.industry] || "#1db954";
+              const color = company.brandColor || INDUSTRY_COLORS[company.industry] || "#ff5b33";
               return (
                 <motion.div
                   key={company.id}
@@ -765,7 +765,7 @@ export default function Companies() {
                     sessionStorage.setItem(SS_SCROLL_KEY, String(window.scrollY));
                     navigate(`${basePath}/companies/${company.slug}`);
                   }}
-                  className="group bg-[#181818] hover:bg-[#1e1e1e] rounded-2xl p-5 border border-[#282828] hover:border-[#535353] cursor-pointer transition-all"
+                  className="group bg-[#1d1915] hover:bg-[#221d18] rounded-2xl p-5 border border-[#2b251f] hover:border-[#75685b] cursor-pointer transition-all"
                 >
                   {/* Color bar */}
                   <div
@@ -777,12 +777,12 @@ export default function Companies() {
 
                   <div className="flex items-start justify-between mb-1">
                     <h3 className="font-semibold text-sm leading-tight">{company.name}</h3>
-                    <ChevronRight className="w-4 h-4 text-[#535353] group-hover:text-white flex-shrink-0 transition-colors ml-2" />
+                    <ChevronRight className="w-4 h-4 text-[#75685b] group-hover:text-white flex-shrink-0 transition-colors ml-2" />
                   </div>
 
-                  <p className="text-[#a7a7a7] text-xs mb-3">{company.industry}</p>
+                  <p className="text-[#bfb2a2] text-xs mb-3">{company.industry}</p>
 
-                  <div className="flex items-center gap-3 text-[10px] text-[#535353]">
+                  <div className="flex items-center gap-3 text-[10px] text-[#75685b]">
                     <span className="flex items-center gap-1">
                       <Users className="w-3 h-3" />
                       {company.headcount}
@@ -797,7 +797,7 @@ export default function Companies() {
                     {(company.buyerRoles as { title: string }[]).slice(0, 3).map((role, ri) => (
                       <span
                         key={ri}
-                        className="px-2 py-0.5 rounded-full text-[9px] font-medium bg-[#282828] text-[#a7a7a7] truncate max-w-[80px]"
+                        className="px-2 py-0.5 rounded-full text-[9px] font-medium bg-[#2b251f] text-[#bfb2a2] truncate max-w-[80px]"
                         title={role.title}
                       >
                         {role.title.split(" ").slice(-1)[0]}
@@ -811,12 +811,12 @@ export default function Companies() {
         )}
 
         {!isLoading && filtered.length === 0 && (
-          <div className="text-center py-20 text-[#535353]">
+          <div className="text-center py-20 text-[#75685b]">
             <Building2 className="w-12 h-12 mx-auto mb-4 opacity-30" />
             <p>No companies match your filters.</p>
             <button
               onClick={resetToDefaults}
-              className="mt-4 text-xs text-[#1db954] hover:underline"
+              className="mt-4 text-xs text-[#ff5b33] hover:underline"
             >
               Reset to defaults
             </button>

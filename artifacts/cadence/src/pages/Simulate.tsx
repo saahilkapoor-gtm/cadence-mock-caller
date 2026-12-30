@@ -123,6 +123,15 @@ export default function Simulate() {
   );
   const sellSideData = (sellSideCompany?.sellSideData ?? null) as SellSideData | null;
 
+  const [demoAi, setDemoAi] = useState(false);
+  const [draft, setDraft] = useState("");
+  useEffect(() => {
+    fetch(`${import.meta.env.BASE_URL}api/config`)
+      .then((r) => r.json())
+      .then((c) => setDemoAi(Boolean(c.demoAi)))
+      .catch(() => {});
+  }, []);
+
   const createCall = useCreateCall();
   const endCallMutation = useEndCall();
 
@@ -140,8 +149,8 @@ export default function Simulate() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const chatBottomRef = useRef<HTMLDivElement>(null);
 
-  const colorPrimary = scenario?.colorPalette?.primary ?? "#1db954";
-  const colorSecondary = scenario?.colorPalette?.secondary ?? "#006621";
+  const colorPrimary = scenario?.colorPalette?.primary ?? "#ff5b33";
+  const colorSecondary = scenario?.colorPalette?.secondary ?? "#8a2a12";
 
   // Once companies load, decide whether to start with brief
   useEffect(() => {
@@ -273,6 +282,36 @@ export default function Simulate() {
     }
   }, [callId]);
 
+  const sendTyped = async (text: string) => {
+    const line = text.trim();
+    if (!line || !callId || isProcessing) return;
+    setDraft("");
+    setError(null);
+    setIsProcessing(true);
+    try {
+      const res = await fetch(`${import.meta.env.BASE_URL}api/calls/${callId}/say`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: line }),
+      });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "Server error");
+      const data = await res.json();
+      setTurns((prev) => [
+        ...prev,
+        { role: "user", content: data.userTurn.content },
+        { role: "prospect", content: data.prospectTurn.content },
+      ]);
+      if (data.callEnded) {
+        setPhase("ending");
+        setTimeout(() => handleEndCall(true), 2000);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unknown error");
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   const handleEndCall = async (auto = false) => {
     if (!callId) return;
     if (!auto) setPhase("ending");
@@ -286,18 +325,18 @@ export default function Simulate() {
 
   if (scenarioLoading) {
     return (
-      <div className="min-h-screen bg-[#121212] flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-[#1db954] animate-spin" />
+      <div className="min-h-screen bg-[#14110e] flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-[#ff5b33] animate-spin" />
       </div>
     );
   }
 
   if (!scenario) {
     return (
-      <div className="min-h-screen bg-[#121212] flex items-center justify-center">
+      <div className="min-h-screen bg-[#14110e] flex items-center justify-center">
         <div className="text-center">
-          <p className="text-[#a7a7a7] mb-4">Scenario not found.</p>
-          <button onClick={() => navigate(`${basePath}/`)} className="text-[#1db954] hover:underline">
+          <p className="text-[#bfb2a2] mb-4">Scenario not found.</p>
+          <button onClick={() => navigate(`${basePath}/`)} className="text-[#ff5b33] hover:underline">
             Go home
           </button>
         </div>
@@ -308,35 +347,35 @@ export default function Simulate() {
   return (
     <div
       className="min-h-screen flex flex-col"
-      style={{ background: `linear-gradient(180deg, ${colorPrimary}18 0%, #121212 30%)` }}
+      style={{ background: `linear-gradient(180deg, ${colorPrimary}18 0%, #14110e 30%)` }}
     >
       {/* Pre-call brief overlay */}
       <AnimatePresence>
         {phase === "brief" && sellSideData && (
           <motion.div
-            className="fixed inset-0 z-50 bg-[#0e0e0e] flex flex-col"
+            className="fixed inset-0 z-50 bg-[#0f0c0a] flex flex-col"
             initial={{ opacity: 1 }}
             exit={{ opacity: 0, scale: 0.97 }}
             transition={{ duration: 0.35 }}
           >
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#282828] flex-shrink-0">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#2b251f] flex-shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: `${colorPrimary}25` }}>
                   <BookOpen className="w-4 h-4" style={{ color: colorPrimary }} />
                 </div>
                 <div>
                   <p className="font-bold text-sm">Pre-Call Brief</p>
-                  <p className="text-[10px] text-[#535353]">Study before you dial — {sellSideCompany?.name}</p>
+                  <p className="text-[10px] text-[#75685b]">Study before you dial — {sellSideCompany?.name}</p>
                 </div>
               </div>
-              <button onClick={() => setPhase("intro")} className="text-[#535353] hover:text-white transition-colors" title="Skip brief">
+              <button onClick={() => setPhase("intro")} className="text-[#75685b] hover:text-white transition-colors" title="Skip brief">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="flex-1 overflow-y-auto px-6 py-6 max-w-2xl mx-auto w-full space-y-4">
-              <div className="bg-[#181818] rounded-2xl p-5 border border-[#282828]">
-                <p className="text-[10px] font-semibold text-[#535353] uppercase tracking-wide mb-3">Products / Solutions</p>
+              <div className="bg-[#1d1915] rounded-2xl p-5 border border-[#2b251f]">
+                <p className="text-[10px] font-semibold text-[#75685b] uppercase tracking-wide mb-3">Products / Solutions</p>
                 <div className="flex flex-wrap gap-2">
                   {sellSideData.products.map((p, i) => (
                     <span key={i} className="text-xs px-3 py-1 rounded-full font-medium" style={{ backgroundColor: `${colorPrimary}20`, color: colorPrimary }}>
@@ -346,34 +385,34 @@ export default function Simulate() {
                 </div>
               </div>
 
-              <div className="bg-[#181818] rounded-2xl p-5 border border-[#282828]">
-                <p className="text-[10px] font-semibold text-[#535353] uppercase tracking-wide mb-2 flex items-center gap-1.5">
+              <div className="bg-[#1d1915] rounded-2xl p-5 border border-[#2b251f]">
+                <p className="text-[10px] font-semibold text-[#75685b] uppercase tracking-wide mb-2 flex items-center gap-1.5">
                   <Zap className="w-3 h-3 text-amber-400" />Value Proposition
                 </p>
                 <p className="text-sm text-white leading-relaxed">{sellSideData.valueProposition}</p>
               </div>
 
-              <div className="bg-[#181818] rounded-2xl p-5 border border-[#282828]">
-                <p className="text-[10px] font-semibold text-[#535353] uppercase tracking-wide mb-2 flex items-center gap-1.5">
+              <div className="bg-[#1d1915] rounded-2xl p-5 border border-[#2b251f]">
+                <p className="text-[10px] font-semibold text-[#75685b] uppercase tracking-wide mb-2 flex items-center gap-1.5">
                   <Target className="w-3 h-3 text-blue-400" />Ideal Customer
                 </p>
-                <p className="text-sm text-[#a7a7a7] leading-relaxed">{sellSideData.targetCustomer}</p>
+                <p className="text-sm text-[#bfb2a2] leading-relaxed">{sellSideData.targetCustomer}</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="bg-[#181818] rounded-2xl p-5 border border-[#282828]">
-                  <p className="text-[10px] font-semibold text-[#535353] uppercase tracking-wide mb-2 flex items-center gap-1.5">
+                <div className="bg-[#1d1915] rounded-2xl p-5 border border-[#2b251f]">
+                  <p className="text-[10px] font-semibold text-[#75685b] uppercase tracking-wide mb-2 flex items-center gap-1.5">
                     <DollarSign className="w-3 h-3 text-green-400" />Pricing
                   </p>
-                  <p className="text-sm text-[#a7a7a7] leading-relaxed">{sellSideData.pricingModel}</p>
+                  <p className="text-sm text-[#bfb2a2] leading-relaxed">{sellSideData.pricingModel}</p>
                 </div>
-                <div className="bg-[#181818] rounded-2xl p-5 border border-[#282828]">
-                  <p className="text-[10px] font-semibold text-[#535353] uppercase tracking-wide mb-2 flex items-center gap-1.5">
+                <div className="bg-[#1d1915] rounded-2xl p-5 border border-[#2b251f]">
+                  <p className="text-[10px] font-semibold text-[#75685b] uppercase tracking-wide mb-2 flex items-center gap-1.5">
                     <Shield className="w-3 h-3 text-red-400" />Competitors
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {sellSideData.competitors.map((comp, i) => (
-                      <span key={i} className="text-xs px-2 py-0.5 rounded-full bg-[#282828] text-[#a7a7a7] border border-[#3e3e3e]">{comp}</span>
+                      <span key={i} className="text-xs px-2 py-0.5 rounded-full bg-[#2b251f] text-[#bfb2a2] border border-[#40372e]">{comp}</span>
                     ))}
                   </div>
                 </div>
@@ -393,8 +432,8 @@ export default function Simulate() {
               </div>
             </div>
 
-            <div className="border-t border-[#282828] px-6 py-4 flex items-center justify-between max-w-2xl mx-auto w-full flex-shrink-0">
-              <p className="text-xs text-[#535353]">Know your stuff? Start the call when ready.</p>
+            <div className="border-t border-[#2b251f] px-6 py-4 flex items-center justify-between max-w-2xl mx-auto w-full flex-shrink-0">
+              <p className="text-xs text-[#75685b]">Know your stuff? Start the call when ready.</p>
               <button
                 onClick={() => setPhase("intro")}
                 className="flex items-center gap-2 px-6 py-3 rounded-full font-bold text-sm text-black hover:scale-105 active:scale-95 transition-transform"
@@ -412,13 +451,13 @@ export default function Simulate() {
       <AnimatePresence>
         {phase === "intro" && (
           <motion.div
-            className="fixed inset-0 z-50 bg-[#121212] flex flex-col items-center justify-center p-6"
+            className="fixed inset-0 z-50 bg-[#14110e] flex flex-col items-center justify-center p-6"
             initial={{ opacity: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.4 }}
           >
             {sellSideCompany && (
-              <div className="flex items-center gap-2 mb-6 px-4 py-2 rounded-full bg-[#282828] border border-[#3e3e3e] text-xs text-[#a7a7a7]">
+              <div className="flex items-center gap-2 mb-6 px-4 py-2 rounded-full bg-[#2b251f] border border-[#40372e] text-xs text-[#bfb2a2]">
                 <div
                   className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold"
                   style={{ backgroundColor: `${colorPrimary}30`, color: colorPrimary }}
@@ -429,7 +468,7 @@ export default function Simulate() {
                 {sellSideData && (
                   <button
                     onClick={() => setPhase("brief")}
-                    className="ml-1 text-[#535353] hover:text-white transition-colors"
+                    className="ml-1 text-[#75685b] hover:text-white transition-colors"
                     title="View brief again"
                   >
                     <BookOpen className="w-3.5 h-3.5" />
@@ -449,19 +488,19 @@ export default function Simulate() {
             </div>
 
             <h1 className="text-2xl font-bold text-white mb-1 text-center">{scenario.title}</h1>
-            <p className="text-[#a7a7a7] text-sm mb-2 text-center">
+            <p className="text-[#bfb2a2] text-sm mb-2 text-center">
               {scenario.personaName} · {scenario.personaTitle} · {scenario.company}
             </p>
-            <p className="text-[#a7a7a7] text-sm text-center max-w-sm mb-6 leading-relaxed">
+            <p className="text-[#bfb2a2] text-sm text-center max-w-sm mb-6 leading-relaxed">
               {scenario.scenarioSetup}
             </p>
 
-            <div className="bg-[#181818] rounded-xl p-4 max-w-sm w-full mb-6 border border-[#282828]">
-              <p className="text-xs text-[#a7a7a7] font-medium mb-2 uppercase tracking-wide">Your goal</p>
+            <div className="bg-[#1d1915] rounded-xl p-4 max-w-sm w-full mb-6 border border-[#2b251f]">
+              <p className="text-xs text-[#bfb2a2] font-medium mb-2 uppercase tracking-wide">Your goal</p>
               <ul className="space-y-1">
                 {scenario.successCriteria?.map((c: string, i: number) => (
                   <li key={i} className="text-sm text-white flex gap-2">
-                    <span className="text-[#1db954] mt-0.5">✓</span>
+                    <span className="text-[#ff5b33] mt-0.5">✓</span>
                     <span>{c}</span>
                   </li>
                 ))}
@@ -491,7 +530,7 @@ export default function Simulate() {
           <div className="flex items-center justify-between px-4 pt-6 pb-2">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: colorPrimary }} />
-              <span className="text-sm text-[#a7a7a7]">{phase === "ending" ? "Ending call…" : "Live Call"}</span>
+              <span className="text-sm text-[#bfb2a2]">{phase === "ending" ? "Ending call…" : "Live Call"}</span>
             </div>
             <button
               onClick={() => handleEndCall()}
@@ -512,12 +551,12 @@ export default function Simulate() {
             />
             <div className="mt-4 text-center h-6">
               {isRecording && (
-                <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-sm text-[#a7a7a7]">
+                <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-sm text-[#bfb2a2]">
                   Listening… release to send
                 </motion.p>
               )}
               {isProcessing && (
-                <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-sm text-[#a7a7a7]">
+                <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-sm text-[#bfb2a2]">
                   Processing…
                 </motion.p>
               )}
@@ -527,7 +566,7 @@ export default function Simulate() {
                 </motion.p>
               )}
               {!isRecording && !isProcessing && !isSpeaking && turns.length === 0 && (
-                <p className="text-sm text-[#535353]">Hold the button to speak</p>
+                <p className="text-sm text-[#75685b]">{demoAi ? "Demo mode: type your opener" : "Hold the button to speak"}</p>
               )}
             </div>
             {error && (
@@ -535,7 +574,7 @@ export default function Simulate() {
             )}
           </div>
 
-          <div className="flex-1 overflow-y-auto px-4 space-y-3 pb-4 max-h-64">
+          <div className="flex-1 overflow-y-auto px-4 space-y-3 pb-4 max-h-[24rem]">
             <AnimatePresence initial={false}>
               {turns.map((turn, i) => (
                 <motion.div
@@ -547,8 +586,8 @@ export default function Simulate() {
                   <div
                     className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${
                       turn.role === "user"
-                        ? "bg-[#1db954] text-black rounded-br-sm"
-                        : "bg-[#282828] text-white rounded-bl-sm"
+                        ? "bg-[#ff5b33] text-black rounded-br-sm"
+                        : "bg-[#2b251f] text-white rounded-bl-sm"
                     }`}
                   >
                     {turn.content}
@@ -559,29 +598,54 @@ export default function Simulate() {
             <div ref={chatBottomRef} />
           </div>
 
-          <div className="flex justify-center pb-10 pt-4">
-            <motion.button
-              onPointerDown={startRecording}
-              onPointerUp={stopRecordingAndSend}
-              onPointerLeave={stopRecordingAndSend}
-              disabled={isProcessing || isSpeaking || phase === "ending"}
-              className="w-16 h-16 rounded-full flex items-center justify-center select-none touch-none focus:outline-none"
-              style={{
-                backgroundColor: isRecording ? colorPrimary : "#282828",
-                boxShadow: isRecording ? `0 0 30px ${colorPrimary}80` : "none",
-              }}
-              animate={{ scale: isRecording ? 1.1 : 1 }}
-              transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            >
-              {isProcessing ? (
-                <Loader2 className="w-6 h-6 text-white animate-spin" />
-              ) : isRecording ? (
-                <MicOff className="w-6 h-6 text-black" />
-              ) : (
-                <Mic className="w-6 h-6 text-[#a7a7a7]" />
-              )}
-            </motion.button>
-          </div>
+          {demoAi ? (
+            <div className="w-full max-w-xl mx-auto px-4 pb-8 pt-3">
+              <div className="flex flex-wrap gap-2 mb-3">
+                {[
+                  "Hi, this is Sam. Do you have 30 seconds for why I called?",
+                  "How is your team handling that today?",
+                  "Makes sense. What does that cost you each quarter?",
+                  "Could we do 20 minutes Tuesday to walk through it?",
+                ].map((s) => (
+                  <button key={s} onClick={() => sendTyped(s)} disabled={isProcessing || phase === "ending"}
+                    className="text-xs px-3 py-1.5 rounded-full border border-[#40372e] text-[#bfb2a2] hover:text-white text-left">
+                    {s}
+                  </button>
+                ))}
+              </div>
+              <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); sendTyped(draft); }}>
+                <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Type your line" aria-label="Your line"
+                  className="flex-1 bg-[#2b251f] border border-[#40372e] rounded-full px-4 py-2.5 text-sm outline-none focus:border-[#ff5b33]" />
+                <button type="submit" disabled={isProcessing || !draft.trim() || phase === "ending"}
+                  className="rounded-full bg-[#ff5b33] text-black font-semibold text-sm px-5 disabled:opacity-40">Say it</button>
+              </form>
+              <p className="text-[11px] text-[#75685b] mt-2 text-center">Scripted prospect and rule-based scoring. No AI calls.</p>
+            </div>
+          ) : (
+            <div className="flex justify-center pb-10 pt-4">
+              <motion.button
+                onPointerDown={startRecording}
+                onPointerUp={stopRecordingAndSend}
+                onPointerLeave={stopRecordingAndSend}
+                disabled={isProcessing || isSpeaking || phase === "ending"}
+                className="w-16 h-16 rounded-full flex items-center justify-center select-none touch-none focus:outline-none"
+                style={{
+                  backgroundColor: isRecording ? colorPrimary : "#2b251f",
+                  boxShadow: isRecording ? `0 0 30px ${colorPrimary}80` : "none",
+                }}
+                animate={{ scale: isRecording ? 1.1 : 1 }}
+                transition={{ type: "spring", stiffness: 300, damping: 20 }}
+              >
+                {isProcessing ? (
+                  <Loader2 className="w-6 h-6 text-white animate-spin" />
+                ) : isRecording ? (
+                  <MicOff className="w-6 h-6 text-black" />
+                ) : (
+                  <Mic className="w-6 h-6 text-[#bfb2a2]" />
+                )}
+              </motion.button>
+            </div>
+          )}
         </>
       )}
     </div>

@@ -7,10 +7,10 @@ import { Mic, TrendingUp, Building2, Play, Pause } from "lucide-react";
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 const SCORE_COLOR = (score: number) => {
-  if (score >= 8) return "#1db954";
+  if (score >= 8) return "#ff5b33";
   if (score >= 6) return "#f59e0b";
   if (score >= 4) return "#ef4444";
-  return "#a7a7a7";
+  return "#bfb2a2";
 };
 
 function ScoreRing({ score, size = 80 }: { score: number; size?: number }) {
@@ -24,7 +24,7 @@ function ScoreRing({ score, size = 80 }: { score: number; size?: number }) {
         cy={size / 2}
         r={radius}
         fill="none"
-        stroke="#282828"
+        stroke="#2b251f"
         strokeWidth={6}
       />
       <motion.circle
@@ -73,19 +73,19 @@ export default function SharePage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#121212] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-[#1db954] border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#14110e] flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-[#ff5b33] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="min-h-screen bg-[#121212] flex flex-col items-center justify-center text-white">
-        <p className="text-[#a7a7a7] mb-4">Call not found or not yet ready.</p>
+      <div className="min-h-screen bg-[#14110e] flex flex-col items-center justify-center text-white">
+        <p className="text-[#bfb2a2] mb-4">Call not found or not yet ready.</p>
         <a
           href={`${basePath}/`}
-          className="text-[#1db954] hover:underline text-sm"
+          className="text-[#ff5b33] hover:underline text-sm"
         >
           Try Cadence free
         </a>
@@ -101,7 +101,7 @@ export default function SharePage() {
           (data.scenario as Record<string, unknown>)
             .colorPalette as Record<string, string>
         ).primary
-      : "#1db954";
+      : "#ff5b33";
   const companyName = data.call.companyName;
   const companyBrandColor = data.call.companyBrandColor;
   const companySlug = data.call.companySlug;
@@ -110,13 +110,13 @@ export default function SharePage() {
     <div
       className="min-h-screen text-white pb-20"
       style={{
-        background: `linear-gradient(180deg, ${colorPrimary}18 0%, #121212 30%)`,
+        background: `linear-gradient(180deg, ${colorPrimary}18 0%, #14110e 30%)`,
       }}
     >
       <div className="max-w-lg mx-auto px-4 py-10">
         {/* Logo */}
         <div className="flex items-center gap-2 mb-8">
-          <div className="w-7 h-7 rounded-full bg-[#1db954] flex items-center justify-center">
+          <div className="w-7 h-7 rounded-full bg-[#ff5b33] flex items-center justify-center">
             <Mic className="w-3.5 h-3.5 text-black" />
           </div>
           <span className="font-bold text-base tracking-tight">Cadence</span>
@@ -128,7 +128,7 @@ export default function SharePage() {
           className="space-y-5"
         >
           <div className="text-center">
-            <p className="text-[#a7a7a7] text-sm mb-1">
+            <p className="text-[#bfb2a2] text-sm mb-1">
               {data.userName ?? "A Cadence user"} practiced
             </p>
             <h1 className="text-2xl font-bold">
@@ -137,13 +137,13 @@ export default function SharePage() {
             </h1>
           </div>
 
-          <div className="bg-[#181818] rounded-2xl p-6 border border-[#282828] text-center">
+          <div className="bg-[#1d1915] rounded-2xl p-6 border border-[#2b251f] text-center">
             <div className="flex justify-center mb-3">
               <ScoreRing score={overallScore} size={100} />
             </div>
             <p className="font-semibold">{String(score?.verdict ?? "")}</p>
             {score?.outroMessage && (
-              <p className="text-[#a7a7a7] text-sm mt-1">
+              <p className="text-[#bfb2a2] text-sm mt-1">
                 {String(score.outroMessage)}
               </p>
             )}
@@ -152,29 +152,29 @@ export default function SharePage() {
           {/* Company Call Context */}
           {companyName && (
             <div
-              className="bg-[#181818] rounded-2xl p-5 border"
+              className="bg-[#1d1915] rounded-2xl p-5 border"
               style={{
                 borderColor: companyBrandColor
                   ? `${companyBrandColor}55`
-                  : "#282828",
+                  : "#2b251f",
               }}
             >
               <div className="flex items-center gap-2 mb-3">
                 <div
                   className="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0"
                   style={{
-                    backgroundColor: `${companyBrandColor ?? "#1db954"}25`,
-                    color: companyBrandColor ?? "#1db954",
+                    backgroundColor: `${companyBrandColor ?? "#ff5b33"}25`,
+                    color: companyBrandColor ?? "#ff5b33",
                   }}
                 >
                   {companyName.charAt(0).toUpperCase()}
                 </div>
                 <h3 className="font-semibold text-sm">Call Context</h3>
               </div>
-              <div className="flex items-center gap-2 text-xs text-[#a7a7a7]">
+              <div className="flex items-center gap-2 text-xs text-[#bfb2a2]">
                 <Building2
                   className="w-3.5 h-3.5 flex-shrink-0"
-                  style={{ color: companyBrandColor ?? "#1db954" }}
+                  style={{ color: companyBrandColor ?? "#ff5b33" }}
                 />
                 <span>Practiced against{" "}
                   {companySlug ? (
@@ -194,9 +194,9 @@ export default function SharePage() {
           )}
 
           {/* Transcript preview */}
-          <div className="bg-[#181818] rounded-2xl p-5 border border-[#282828]">
+          <div className="bg-[#1d1915] rounded-2xl p-5 border border-[#2b251f]">
             <h3 className="font-semibold mb-3 text-sm flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-[#1db954]" />
+              <TrendingUp className="w-4 h-4 text-[#ff5b33]" />
               Call Highlights
             </h3>
             <div className="space-y-2 max-h-64 overflow-y-auto">
@@ -238,21 +238,21 @@ export default function SharePage() {
                     {turn.role !== "user" && turn.audioUrl && (
                       <button
                         onClick={handlePlayPause}
-                        className="flex-shrink-0 w-7 h-7 rounded-full bg-[#282828] border border-[#383838] flex items-center justify-center hover:bg-[#383838] transition-colors mb-0.5"
+                        className="flex-shrink-0 w-7 h-7 rounded-full bg-[#2b251f] border border-[#3a322a] flex items-center justify-center hover:bg-[#3a322a] transition-colors mb-0.5"
                         aria-label={isPlaying ? "Pause" : "Play"}
                       >
                         {isPlaying ? (
-                          <Pause className="w-3 h-3 text-[#a7a7a7]" />
+                          <Pause className="w-3 h-3 text-[#bfb2a2]" />
                         ) : (
-                          <Play className="w-3 h-3 text-[#a7a7a7]" />
+                          <Play className="w-3 h-3 text-[#bfb2a2]" />
                         )}
                       </button>
                     )}
                     <div
                       className={`max-w-[80%] rounded-xl px-3 py-2 text-xs ${
                         turn.role === "user"
-                          ? "bg-[#1db954] text-black"
-                          : "bg-[#282828] text-white"
+                          ? "bg-[#ff5b33] text-black"
+                          : "bg-[#2b251f] text-white"
                       }`}
                     >
                       {turn.content}
@@ -260,13 +260,13 @@ export default function SharePage() {
                     {turn.role === "user" && turn.audioUrl && (
                       <button
                         onClick={handlePlayPause}
-                        className="flex-shrink-0 w-7 h-7 rounded-full bg-[#1db954]/20 border border-[#1db954]/30 flex items-center justify-center hover:bg-[#1db954]/30 transition-colors mb-0.5"
+                        className="flex-shrink-0 w-7 h-7 rounded-full bg-[#ff5b33]/20 border border-[#ff5b33]/30 flex items-center justify-center hover:bg-[#ff5b33]/30 transition-colors mb-0.5"
                         aria-label={isPlaying ? "Pause" : "Play"}
                       >
                         {isPlaying ? (
-                          <Pause className="w-3 h-3 text-[#1db954]" />
+                          <Pause className="w-3 h-3 text-[#ff5b33]" />
                         ) : (
-                          <Play className="w-3 h-3 text-[#1db954]" />
+                          <Play className="w-3 h-3 text-[#ff5b33]" />
                         )}
                       </button>
                     )}

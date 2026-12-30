@@ -26,10 +26,10 @@ import { useToast } from "@/hooks/use-toast";
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 const SCORE_COLOR = (score: number) => {
-  if (score >= 8) return "#1db954";
+  if (score >= 8) return "#ff5b33";
   if (score >= 6) return "#f59e0b";
   if (score >= 4) return "#ef4444";
-  return "#a7a7a7";
+  return "#bfb2a2";
 };
 
 function ScoreRing({ score, size = 80 }: { score: number; size?: number }) {
@@ -44,7 +44,7 @@ function ScoreRing({ score, size = 80 }: { score: number; size?: number }) {
         cy={size / 2}
         r={radius}
         fill="none"
-        stroke="#282828"
+        stroke="#2b251f"
         strokeWidth={6}
       />
       <motion.circle
@@ -149,10 +149,10 @@ export default function Results() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#121212] flex items-center justify-center">
+      <div className="min-h-screen bg-[#14110e] flex items-center justify-center">
         <div className="text-center">
-          <div className="w-8 h-8 border-2 border-[#1db954] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-[#a7a7a7] text-sm">Loading results…</p>
+          <div className="w-8 h-8 border-2 border-[#ff5b33] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-[#bfb2a2] text-sm">Loading results…</p>
         </div>
       </div>
     );
@@ -163,13 +163,13 @@ export default function Results() {
   const isEvaluated = data.status === "evaluated";
 
   return (
-    <div className="min-h-screen bg-[#121212] text-white pb-20">
+    <div className="min-h-screen bg-[#14110e] text-white pb-20">
       <div className="max-w-2xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <button
             onClick={() => navigate(`${basePath}/`)}
-            className="text-[#a7a7a7] hover:text-white flex items-center gap-1 text-sm"
+            className="text-[#bfb2a2] hover:text-white flex items-center gap-1 text-sm"
           >
             <Home className="w-4 h-4" />
             Home
@@ -177,7 +177,7 @@ export default function Results() {
           <div className="flex gap-2">
             <button
               onClick={copyShareLink}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#282828] text-[#a7a7a7] hover:text-white text-xs transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#2b251f] text-[#bfb2a2] hover:text-white text-xs transition-colors"
             >
               <Share2 className="w-3.5 h-3.5" />
               Share
@@ -186,7 +186,7 @@ export default function Results() {
               onClick={() =>
                 navigate(`${basePath}/simulate/${data.scenario?.slug}`)
               }
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1db954] text-black text-xs font-medium hover:bg-[#1ed760] transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ff5b33] text-black text-xs font-medium hover:bg-[#ff7a57] transition-colors"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Retry
@@ -200,9 +200,9 @@ export default function Results() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
           >
-            <div className="w-16 h-16 border-2 border-[#1db954] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <div className="w-16 h-16 border-2 border-[#ff5b33] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
             <h2 className="text-xl font-bold mb-2">Analyzing your call…</h2>
-            <p className="text-[#a7a7a7] text-sm">
+            <p className="text-[#bfb2a2] text-sm">
               Your AI coach is reviewing the transcript. This usually takes
               20–30 seconds.
             </p>
@@ -214,8 +214,8 @@ export default function Results() {
             className="space-y-6"
           >
             {/* Overall Score */}
-            <div className="bg-[#181818] rounded-2xl p-6 border border-[#282828] text-center">
-              <p className="text-[#a7a7a7] text-sm mb-4">Overall Score</p>
+            <div className="bg-[#1d1915] rounded-2xl p-6 border border-[#2b251f] text-center">
+              <p className="text-[#bfb2a2] text-sm mb-4">Overall Score</p>
               <div className="flex justify-center mb-4">
                 <ScoreRing score={Number(score?.overallScore) || 0} size={100} />
               </div>
@@ -223,7 +223,7 @@ export default function Results() {
                 {String(score?.verdict ?? "")}
               </h2>
               {score?.outroMessage && (
-                <p className="text-[#a7a7a7] text-sm mt-2">
+                <p className="text-[#bfb2a2] text-sm mt-2">
                   {String(score.outroMessage)}
                 </p>
               )}
@@ -232,11 +232,11 @@ export default function Results() {
             {/* Company context (shown when call was against a specific company) */}
             {data.companyName && (
               <div
-                className="bg-[#181818] rounded-2xl p-5 border"
+                className="bg-[#1d1915] rounded-2xl p-5 border"
                 style={{
                   borderColor: data.companyBrandColor
                     ? `${data.companyBrandColor}55`
-                    : "#282828",
+                    : "#2b251f",
                 }}
               >
                 <div className="flex items-center justify-between mb-3">
@@ -244,8 +244,8 @@ export default function Results() {
                     <div
                       className="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0"
                       style={{
-                        backgroundColor: `${data.companyBrandColor ?? "#1db954"}25`,
-                        color: data.companyBrandColor ?? "#1db954",
+                        backgroundColor: `${data.companyBrandColor ?? "#ff5b33"}25`,
+                        color: data.companyBrandColor ?? "#ff5b33",
                       }}
                     >
                       {data.companyName?.charAt(0).toUpperCase() ?? "?"}
@@ -255,7 +255,7 @@ export default function Results() {
                   {data.companySlug && (
                     <button
                       onClick={() => navigate(`${basePath}/companies/${data.companySlug}`)}
-                      className="flex items-center gap-1 text-xs text-[#a7a7a7] hover:text-[#1db954] transition-colors"
+                      className="flex items-center gap-1 text-xs text-[#bfb2a2] hover:text-[#ff5b33] transition-colors"
                     >
                       <ExternalLink className="w-3 h-3" />
                       View profile
@@ -264,11 +264,11 @@ export default function Results() {
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-4">
-                    <span className="text-xs text-[#a7a7a7] flex-shrink-0">Company</span>
+                    <span className="text-xs text-[#bfb2a2] flex-shrink-0">Company</span>
                     {data.companySlug ? (
                       <button
                         onClick={() => navigate(`${basePath}/companies/${data.companySlug}`)}
-                        className="text-sm font-medium text-right hover:text-[#1db954] transition-colors"
+                        className="text-sm font-medium text-right hover:text-[#ff5b33] transition-colors"
                       >
                         {data.companyName}
                       </button>
@@ -278,14 +278,14 @@ export default function Results() {
                   </div>
                   {data.buyerRoleTitle && (
                     <div className="flex items-start justify-between gap-4">
-                      <span className="text-xs text-[#a7a7a7] flex-shrink-0">Buyer Role</span>
+                      <span className="text-xs text-[#bfb2a2] flex-shrink-0">Buyer Role</span>
                       <span className="text-sm text-right">{data.buyerRoleTitle}</span>
                     </div>
                   )}
                   {data.productPitch && (
                     <div className="flex items-start justify-between gap-4">
-                      <span className="text-xs text-[#a7a7a7] flex-shrink-0">Your Pitch</span>
-                      <span className="text-sm text-[#a7a7a7] text-right italic">&ldquo;{data.productPitch}&rdquo;</span>
+                      <span className="text-xs text-[#bfb2a2] flex-shrink-0">Your Pitch</span>
+                      <span className="text-sm text-[#bfb2a2] text-right italic">&ldquo;{data.productPitch}&rdquo;</span>
                     </div>
                   )}
                 </div>
@@ -293,9 +293,9 @@ export default function Results() {
             )}
 
             {/* Dimension Scores */}
-            <div className="bg-[#181818] rounded-2xl p-5 border border-[#282828]">
+            <div className="bg-[#1d1915] rounded-2xl p-5 border border-[#2b251f]">
               <h3 className="font-semibold mb-4 flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-[#1db954]" />
+                <TrendingUp className="w-4 h-4 text-[#ff5b33]" />
                 Skill Breakdown
               </h3>
               <div className="space-y-3">
@@ -305,7 +305,7 @@ export default function Results() {
                   return (
                     <div key={dim.key}>
                       <div className="flex justify-between items-center mb-1">
-                        <span className="text-sm text-[#a7a7a7]">
+                        <span className="text-sm text-[#bfb2a2]">
                           {dim.label}
                         </span>
                         <span
@@ -315,7 +315,7 @@ export default function Results() {
                           {val.toFixed(1)}
                         </span>
                       </div>
-                      <div className="w-full bg-[#282828] rounded-full h-1.5">
+                      <div className="w-full bg-[#2b251f] rounded-full h-1.5">
                         <motion.div
                           className="h-1.5 rounded-full"
                           style={{ backgroundColor: SCORE_COLOR(val) }}
@@ -325,7 +325,7 @@ export default function Results() {
                         />
                       </div>
                       {just && (
-                        <p className="text-xs text-[#535353] mt-0.5">{just}</p>
+                        <p className="text-xs text-[#75685b] mt-0.5">{just}</p>
                       )}
                     </div>
                   );
@@ -334,7 +334,7 @@ export default function Results() {
             </div>
 
             {/* MEDDIC */}
-            <div className="bg-[#181818] rounded-2xl p-5 border border-[#282828]">
+            <div className="bg-[#1d1915] rounded-2xl p-5 border border-[#2b251f]">
               <h3 className="font-semibold mb-4">MEDDIC Checklist</h3>
               <div className="grid grid-cols-2 gap-2">
                 {[
@@ -350,13 +350,13 @@ export default function Results() {
                     className="flex items-center gap-2 text-sm"
                   >
                     {score?.[key] ? (
-                      <CheckCircle2 className="w-4 h-4 text-[#1db954] flex-shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#ff5b33] flex-shrink-0" />
                     ) : (
-                      <XCircle className="w-4 h-4 text-[#535353] flex-shrink-0" />
+                      <XCircle className="w-4 h-4 text-[#75685b] flex-shrink-0" />
                     )}
                     <span
                       className={
-                        score?.[key] ? "text-white" : "text-[#535353]"
+                        score?.[key] ? "text-white" : "text-[#75685b]"
                       }
                     >
                       {label}
@@ -369,7 +369,7 @@ export default function Results() {
             {/* Improvements */}
             {Array.isArray(score?.improvements) &&
               (score.improvements as unknown[]).length > 0 && (
-                <div className="bg-[#181818] rounded-2xl p-5 border border-[#282828]">
+                <div className="bg-[#1d1915] rounded-2xl p-5 border border-[#2b251f]">
                   <h3 className="font-semibold mb-4">Top Improvements</h3>
                   <div className="space-y-4">
                     {(
@@ -382,24 +382,24 @@ export default function Results() {
                     ).map((imp, i) => (
                       <div
                         key={i}
-                        className="border border-[#282828] rounded-xl p-4"
+                        className="border border-[#2b251f] rounded-xl p-4"
                       >
-                        <div className="text-xs text-[#a7a7a7] font-medium mb-2 uppercase tracking-wide">
+                        <div className="text-xs text-[#bfb2a2] font-medium mb-2 uppercase tracking-wide">
                           {imp.category}
                         </div>
                         <div className="text-sm mb-2">
-                          <span className="text-[#535353]">You said: </span>
+                          <span className="text-[#75685b]">You said: </span>
                           <span className="italic">
                             &ldquo;{imp.whatYouSaid}&rdquo;
                           </span>
                         </div>
                         <div className="text-sm mb-2">
-                          <span className="text-[#1db954]">Try instead: </span>
+                          <span className="text-[#ff5b33]">Try instead: </span>
                           <span className="italic">
                             &ldquo;{imp.whatToTryInstead}&rdquo;
                           </span>
                         </div>
-                        <div className="text-xs text-[#a7a7a7]">
+                        <div className="text-xs text-[#bfb2a2]">
                           {imp.whyItMatters}
                         </div>
                       </div>
@@ -409,20 +409,20 @@ export default function Results() {
               )}
 
             {/* Transcript toggle */}
-            <div className="bg-[#181818] rounded-2xl border border-[#282828] overflow-hidden">
+            <div className="bg-[#1d1915] rounded-2xl border border-[#2b251f] overflow-hidden">
               <button
                 onClick={() => setShowTranscript((v) => !v)}
-                className="w-full flex items-center justify-between p-5 text-sm font-semibold hover:bg-[#282828] transition-colors"
+                className="w-full flex items-center justify-between p-5 text-sm font-semibold hover:bg-[#2b251f] transition-colors"
               >
                 <span>Transcript</span>
                 {showTranscript ? (
-                  <ChevronUp className="w-4 h-4 text-[#a7a7a7]" />
+                  <ChevronUp className="w-4 h-4 text-[#bfb2a2]" />
                 ) : (
-                  <ChevronDown className="w-4 h-4 text-[#a7a7a7]" />
+                  <ChevronDown className="w-4 h-4 text-[#bfb2a2]" />
                 )}
               </button>
               {showTranscript && (
-                <div className="px-5 pb-5 space-y-3 border-t border-[#282828] pt-4">
+                <div className="px-5 pb-5 space-y-3 border-t border-[#2b251f] pt-4">
                   {(
                     data.turns as Array<{
                       role: string;
@@ -461,21 +461,21 @@ export default function Results() {
                         {turn.role !== "user" && turn.audioUrl && (
                           <button
                             onClick={handlePlayPause}
-                            className="flex-shrink-0 w-7 h-7 rounded-full bg-[#282828] border border-[#383838] flex items-center justify-center hover:bg-[#383838] transition-colors mb-0.5"
+                            className="flex-shrink-0 w-7 h-7 rounded-full bg-[#2b251f] border border-[#3a322a] flex items-center justify-center hover:bg-[#3a322a] transition-colors mb-0.5"
                             aria-label={isPlaying ? "Pause" : "Play"}
                           >
                             {isPlaying ? (
-                              <Pause className="w-3 h-3 text-[#a7a7a7]" />
+                              <Pause className="w-3 h-3 text-[#bfb2a2]" />
                             ) : (
-                              <Play className="w-3 h-3 text-[#a7a7a7]" />
+                              <Play className="w-3 h-3 text-[#bfb2a2]" />
                             )}
                           </button>
                         )}
                         <div
                           className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${
                             turn.role === "user"
-                              ? "bg-[#1db954] text-black rounded-br-sm"
-                              : "bg-[#282828] text-white rounded-bl-sm"
+                              ? "bg-[#ff5b33] text-black rounded-br-sm"
+                              : "bg-[#2b251f] text-white rounded-bl-sm"
                           }`}
                         >
                           {turn.content}
@@ -483,13 +483,13 @@ export default function Results() {
                         {turn.role === "user" && turn.audioUrl && (
                           <button
                             onClick={handlePlayPause}
-                            className="flex-shrink-0 w-7 h-7 rounded-full bg-[#1db954]/20 border border-[#1db954]/30 flex items-center justify-center hover:bg-[#1db954]/30 transition-colors mb-0.5"
+                            className="flex-shrink-0 w-7 h-7 rounded-full bg-[#ff5b33]/20 border border-[#ff5b33]/30 flex items-center justify-center hover:bg-[#ff5b33]/30 transition-colors mb-0.5"
                             aria-label={isPlaying ? "Pause" : "Play"}
                           >
                             {isPlaying ? (
-                              <Pause className="w-3 h-3 text-[#1db954]" />
+                              <Pause className="w-3 h-3 text-[#ff5b33]" />
                             ) : (
-                              <Play className="w-3 h-3 text-[#1db954]" />
+                              <Play className="w-3 h-3 text-[#ff5b33]" />
                             )}
                           </button>
                         )}
@@ -501,14 +501,14 @@ export default function Results() {
             </div>
 
             {/* Share CTA */}
-            <div className="bg-gradient-to-r from-[#1db954]/20 to-[#006621]/10 rounded-2xl p-5 border border-[#1db954]/20">
+            <div className="bg-gradient-to-r from-[#ff5b33]/20 to-[#8a2a12]/10 rounded-2xl p-5 border border-[#ff5b33]/20">
               <h3 className="font-semibold mb-1">Share your results</h3>
-              <p className="text-[#a7a7a7] text-sm mb-3">
+              <p className="text-[#bfb2a2] text-sm mb-3">
                 Show your team how you practiced.
               </p>
               <button
                 onClick={copyShareLink}
-                className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#1db954] text-black text-sm font-semibold hover:bg-[#1ed760] transition-colors"
+                className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#ff5b33] text-black text-sm font-semibold hover:bg-[#ff7a57] transition-colors"
               >
                 <Copy className="w-3.5 h-3.5" />
                 Copy share link
@@ -629,15 +629,15 @@ export function ResultsList() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#121212] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-[#1db954] border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#14110e] flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-[#ff5b33] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
     <div
-      className="min-h-screen bg-[#121212] text-white pb-20"
+      className="min-h-screen bg-[#14110e] text-white pb-20"
       onClick={() => setSortOpen(false)}
     >
       <div className="max-w-2xl mx-auto px-4 py-8">
@@ -645,7 +645,7 @@ export function ResultsList() {
         <div className="flex items-center justify-between mb-8">
           <button
             onClick={() => navigate(`${basePath}/`)}
-            className="text-[#a7a7a7] hover:text-white flex items-center gap-1 text-sm"
+            className="text-[#bfb2a2] hover:text-white flex items-center gap-1 text-sm"
           >
             <Home className="w-4 h-4" />
             Home
@@ -656,8 +656,8 @@ export function ResultsList() {
               onClick={() => setSortOpen((o) => !o)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                 sortOption !== DEFAULT_SORT
-                  ? "bg-[#1db954] text-black"
-                  : "bg-[#282828] text-[#a7a7a7] hover:bg-[#3e3e3e] hover:text-white"
+                  ? "bg-[#ff5b33] text-black"
+                  : "bg-[#2b251f] text-[#bfb2a2] hover:bg-[#40372e] hover:text-white"
               }`}
             >
               <ArrowUpDown className="w-3 h-3" />
@@ -665,20 +665,20 @@ export function ResultsList() {
               <ChevronDown className="w-3 h-3" />
             </button>
             {sortOpen && (
-              <div className="absolute top-full mt-1 right-0 z-40 bg-[#1e1e1e] border border-[#3e3e3e] rounded-xl shadow-xl overflow-hidden min-w-[200px]">
+              <div className="absolute top-full mt-1 right-0 z-40 bg-[#221d18] border border-[#40372e] rounded-xl shadow-xl overflow-hidden min-w-[200px]">
                 {SORT_OPTIONS.map((opt) => (
                   <button
                     key={opt.value}
                     onClick={() => setSort(opt.value)}
                     className={`w-full text-left px-4 py-2.5 text-xs transition-colors flex items-center justify-between ${
                       sortOption === opt.value
-                        ? "bg-[#1db954]/10 text-[#1db954]"
-                        : "text-[#a7a7a7] hover:bg-[#282828] hover:text-white"
+                        ? "bg-[#ff5b33]/10 text-[#ff5b33]"
+                        : "text-[#bfb2a2] hover:bg-[#2b251f] hover:text-white"
                     }`}
                   >
                     {opt.label}
                     {sortOption === opt.value && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#1db954] flex-shrink-0" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#ff5b33] flex-shrink-0" />
                     )}
                   </button>
                 ))}
@@ -690,19 +690,19 @@ export function ResultsList() {
         <h1 className="text-2xl font-bold mb-6">My Results</h1>
 
         {sorted.length === 0 ? (
-          <div className="text-center py-20 text-[#535353]">
+          <div className="text-center py-20 text-[#75685b]">
             <Mic className="w-10 h-10 mx-auto mb-3 opacity-30" />
             <p className="text-sm">No calls yet. Start practicing to see your results here.</p>
             <button
               onClick={() => navigate(`${basePath}/`)}
-              className="mt-4 px-4 py-2 rounded-full bg-[#1db954] text-black text-sm font-semibold hover:bg-[#1ed760] transition-colors"
+              className="mt-4 px-4 py-2 rounded-full bg-[#ff5b33] text-black text-sm font-semibold hover:bg-[#ff7a57] transition-colors"
             >
               Browse scenarios
             </button>
           </div>
         ) : (
-          <div className="bg-[#181818] rounded-2xl border border-[#282828] overflow-hidden">
-            <div className="divide-y divide-[#282828]">
+          <div className="bg-[#1d1915] rounded-2xl border border-[#2b251f] overflow-hidden">
+            <div className="divide-y divide-[#2b251f]">
               {sorted.map((call) => {
                 const scenarioTitle =
                   call.scenario?.title ?? `Call #${call.id}`;
@@ -710,7 +710,7 @@ export function ResultsList() {
                   <button
                     key={call.id}
                     onClick={() => navigate(`${basePath}/results/${call.id}`)}
-                    className="w-full flex items-center justify-between px-5 py-4 hover:bg-[#282828] transition-colors text-left"
+                    className="w-full flex items-center justify-between px-5 py-4 hover:bg-[#2b251f] transition-colors text-left"
                   >
                     <div className="flex-1 min-w-0 pr-3">
                       <div className="flex items-center gap-1.5 mb-0.5">
@@ -726,20 +726,20 @@ export function ResultsList() {
                         <div className="flex items-center gap-1 mt-0.5">
                           <Building2
                             className="w-3 h-3 flex-shrink-0"
-                            style={{ color: call.companyBrandColor ?? "#1db954" }}
+                            style={{ color: call.companyBrandColor ?? "#ff5b33" }}
                           />
                           <span
                             className="text-xs truncate"
-                            style={{ color: call.companyBrandColor ?? "#1db954" }}
+                            style={{ color: call.companyBrandColor ?? "#ff5b33" }}
                           >
                             {call.companyName}
                           </span>
                           {call.buyerRoleTitle && (
-                            <span className="text-xs text-[#535353] flex-shrink-0">· {call.buyerRoleTitle}</span>
+                            <span className="text-xs text-[#75685b] flex-shrink-0">· {call.buyerRoleTitle}</span>
                           )}
                         </div>
                       )}
-                      <div className="text-xs text-[#535353] mt-0.5">
+                      <div className="text-xs text-[#75685b] mt-0.5">
                         {call.endedAt
                           ? new Date(call.endedAt).toLocaleDateString()
                           : "In progress"}
@@ -754,7 +754,7 @@ export function ResultsList() {
                           {call.overallScore.toFixed(1)}
                         </span>
                       )}
-                      <ChevronRight className="w-4 h-4 text-[#535353]" />
+                      <ChevronRight className="w-4 h-4 text-[#75685b]" />
                     </div>
                   </button>
                 );

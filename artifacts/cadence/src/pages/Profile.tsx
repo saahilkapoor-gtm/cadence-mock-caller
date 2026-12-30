@@ -1,6 +1,6 @@
 import { useLocation } from "wouter";
 import { useGetMe, useGetMyStats, useGetMyStreak, useListCalls } from "@workspace/api-client-react";
-import { useClerk } from "@clerk/react";
+import { useClerk } from "@/lib/auth";
 import { motion } from "framer-motion";
 import {
   Flame,
@@ -17,10 +17,10 @@ import {
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 const SCORE_COLOR = (score: number) => {
-  if (score >= 8) return "#1db954";
+  if (score >= 8) return "#ff5b33";
   if (score >= 6) return "#f59e0b";
   if (score >= 4) return "#ef4444";
-  return "#a7a7a7";
+  return "#bfb2a2";
 };
 
 export default function Profile() {
@@ -35,20 +35,20 @@ export default function Profile() {
   const recentCalls = calls?.slice(0, 10) ?? [];
 
   return (
-    <div className="min-h-screen bg-[#121212] text-white pb-20">
+    <div className="min-h-screen bg-[#14110e] text-white pb-20">
       <div className="max-w-lg mx-auto px-4 py-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <button
             onClick={() => navigate(`${basePath}/`)}
-            className="text-[#a7a7a7] hover:text-white flex items-center gap-1 text-sm"
+            className="text-[#bfb2a2] hover:text-white flex items-center gap-1 text-sm"
           >
             <ArrowLeft className="w-4 h-4" />
             Back
           </button>
           <button
             onClick={() => signOut().then(() => navigate(`${basePath}/`))}
-            className="text-[#a7a7a7] hover:text-white flex items-center gap-1 text-sm"
+            className="text-[#bfb2a2] hover:text-white flex items-center gap-1 text-sm"
           >
             <LogOut className="w-4 h-4" />
             Sign out
@@ -61,8 +61,8 @@ export default function Profile() {
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-8"
         >
-          <div className="w-16 h-16 rounded-full bg-[#282828] flex items-center justify-center mx-auto mb-3">
-            <span className="text-2xl font-bold text-[#1db954]">
+          <div className="w-16 h-16 rounded-full bg-[#2b251f] flex items-center justify-center mx-auto mb-3">
+            <span className="text-2xl font-bold text-[#ff5b33]">
               {me?.firstName?.[0] ?? me?.userId?.[0]?.toUpperCase() ?? "?"}
             </span>
           </div>
@@ -88,7 +88,7 @@ export default function Profile() {
               <div className="text-2xl font-bold text-[#f59e0b]">
                 {streak.currentStreak} day streak
               </div>
-              <div className="text-[#a7a7a7] text-sm">
+              <div className="text-[#bfb2a2] text-sm">
                 Longest: {streak.longestStreak} days
               </div>
             </div>
@@ -103,8 +103,8 @@ export default function Profile() {
             transition={{ delay: 0.2 }}
             className="grid grid-cols-3 gap-3 mb-6"
           >
-            <div className="bg-[#181818] rounded-xl p-4 border border-[#282828] text-center">
-              <div className="text-xs text-[#a7a7a7] mb-1">
+            <div className="bg-[#1d1915] rounded-xl p-4 border border-[#2b251f] text-center">
+              <div className="text-xs text-[#bfb2a2] mb-1">
                 <TrendingUp className="w-3 h-3 mx-auto" />
               </div>
               <div
@@ -115,17 +115,17 @@ export default function Profile() {
                   ? `${stats.averageScore}/10`
                   : "—"}
               </div>
-              <div className="text-[#535353] text-xs">Avg Score</div>
+              <div className="text-[#75685b] text-xs">Avg Score</div>
             </div>
-            <div className="bg-[#181818] rounded-xl p-4 border border-[#282828] text-center">
-              <div className="text-xs text-[#a7a7a7] mb-1">
+            <div className="bg-[#1d1915] rounded-xl p-4 border border-[#2b251f] text-center">
+              <div className="text-xs text-[#bfb2a2] mb-1">
                 <Mic className="w-3 h-3 mx-auto" />
               </div>
               <div className="text-lg font-bold">{stats.callsCompleted}</div>
-              <div className="text-[#535353] text-xs">Calls</div>
+              <div className="text-[#75685b] text-xs">Calls</div>
             </div>
-            <div className="bg-[#181818] rounded-xl p-4 border border-[#282828] text-center">
-              <div className="text-xs text-[#a7a7a7] mb-1">
+            <div className="bg-[#1d1915] rounded-xl p-4 border border-[#2b251f] text-center">
+              <div className="text-xs text-[#bfb2a2] mb-1">
                 <Award className="w-3 h-3 mx-auto" />
               </div>
               <div className="text-lg font-bold">
@@ -133,7 +133,7 @@ export default function Profile() {
                   ? `${stats.trendVsLastWeek > 0 ? "+" : ""}${stats.trendVsLastWeek}`
                   : "—"}
               </div>
-              <div className="text-[#535353] text-xs">Week Trend</div>
+              <div className="text-[#75685b] text-xs">Week Trend</div>
             </div>
           </motion.div>
         )}
@@ -144,9 +144,9 @@ export default function Profile() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="bg-[#181818] rounded-2xl p-5 border border-[#282828] mb-6"
+            className="bg-[#1d1915] rounded-2xl p-5 border border-[#2b251f] mb-6"
           >
-            <h3 className="text-sm font-semibold mb-3 text-[#a7a7a7]">
+            <h3 className="text-sm font-semibold mb-3 text-[#bfb2a2]">
               Score History
             </h3>
             <div className="flex items-end gap-1 h-16">
@@ -171,17 +171,17 @@ export default function Profile() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="bg-[#181818] rounded-2xl border border-[#282828] overflow-hidden"
+            className="bg-[#1d1915] rounded-2xl border border-[#2b251f] overflow-hidden"
           >
             <div className="px-5 pt-5 pb-3">
               <h3 className="font-semibold text-sm">Recent Calls</h3>
             </div>
-            <div className="divide-y divide-[#282828]">
+            <div className="divide-y divide-[#2b251f]">
               {recentCalls.map((call) => (
                 <button
                   key={call.id}
                   onClick={() => navigate(`${basePath}/results/${call.id}`)}
-                  className="w-full flex items-center justify-between px-5 py-3 hover:bg-[#282828] transition-colors"
+                  className="w-full flex items-center justify-between px-5 py-3 hover:bg-[#2b251f] transition-colors"
                 >
                   <div className="text-left">
                     <div className="flex items-center gap-1.5">
@@ -204,12 +204,12 @@ export default function Profile() {
                       <div className="flex items-center gap-1 mt-0.5">
                         <Building2
                           className="w-3 h-3"
-                          style={{ color: call.companyBrandColor ?? "#1db954" }}
+                          style={{ color: call.companyBrandColor ?? "#ff5b33" }}
                         />
                         {call.companySlug ? (
                           <span
                             className="text-xs hover:underline cursor-pointer"
-                            style={{ color: call.companyBrandColor ?? "#1db954" }}
+                            style={{ color: call.companyBrandColor ?? "#ff5b33" }}
                             onClick={(e) => {
                               e.stopPropagation();
                               navigate(`${basePath}/companies/${call.companySlug}`);
@@ -220,17 +220,17 @@ export default function Profile() {
                         ) : (
                           <span
                             className="text-xs"
-                            style={{ color: call.companyBrandColor ?? "#1db954" }}
+                            style={{ color: call.companyBrandColor ?? "#ff5b33" }}
                           >
                             {call.companyName}
                           </span>
                         )}
                         {call.buyerRoleTitle && (
-                          <span className="text-xs text-[#535353]">· {call.buyerRoleTitle}</span>
+                          <span className="text-xs text-[#75685b]">· {call.buyerRoleTitle}</span>
                         )}
                       </div>
                     )}
-                    <div className="text-xs text-[#535353]">
+                    <div className="text-xs text-[#75685b]">
                       {call.endedAt
                         ? new Date(call.endedAt).toLocaleDateString()
                         : "In progress"}
@@ -245,7 +245,7 @@ export default function Profile() {
                         {call.overallScore.toFixed(1)}
                       </span>
                     )}
-                    <ChevronRight className="w-4 h-4 text-[#535353]" />
+                    <ChevronRight className="w-4 h-4 text-[#75685b]" />
                   </div>
                 </button>
               ))}
