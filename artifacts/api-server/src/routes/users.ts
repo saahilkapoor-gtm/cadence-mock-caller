@@ -4,6 +4,7 @@ import { usersTable, callsTable, callScoresTable } from "@workspace/db";
 import { eq, and, desc, gte, sql } from "drizzle-orm";
 import { requireAuth, type AuthenticatedRequest } from "../middlewares/requireAuth";
 import { clerkClient } from "@clerk/express";
+import { DEMO_AUTH } from "../lib/demo";
 
 const router = Router();
 
@@ -22,7 +23,9 @@ router.get("/me", requireAuth, async (req, res) => {
 
     const [dbUser, clerkUser] = await Promise.all([
       getOrCreateUser(userId),
-      clerkClient().users.getUser(userId).catch(() => null),
+      DEMO_AUTH
+        ? Promise.resolve({ firstName: "Demo", lastName: "Rep" })
+        : clerkClient().users.getUser(userId).catch(() => null),
     ]);
 
     // Get last call score

@@ -16,6 +16,7 @@ import type { SellSideData } from "@workspace/db";
 import { anthropic } from "@workspace/integrations-anthropic-ai";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { textToSpeechBuffer } from "../lib/elevenlabs";
+import { DEMO_AI, scriptedReply, scoreTranscript } from "../lib/demo";
 import * as fs from "fs";
 import * as path from "path";
 import * as os from "os";
@@ -316,60 +317,14 @@ router.get("/:id", requireAuth, async (req, res) => {
   }
 });
 
-// POST /api/calls/:id/speak — push-to-talk audio turn
-router.post("/:id/speak", requireAuth, upload.single("audio"), async (req, res) => {
-  try {
-    const { userId } = req as AuthenticatedRequest;
-    const id = parseInt(String(req.params.id));
-
-    if (!req.file) {
-      res.status(400).json({ error: "audio file is required" });
-      return;
-    }
-
-    const [call] = await db
-      .select()
-      .from(callsTable)
-      .where(and(eq(callsTable.id, id), eq(callsTable.userId, userId)));
-
-    if (!call || call.status !== "active") {
-      res.status(404).json({ error: "Active call not found" });
-      return;
-    }
-
-    const [scenario, company, sellSideCompany] = await Promise.all([
-      db.select().from(scenariosTable).where(eq(scenariosTable.id, call.scenarioId)).then((r) => r[0]),
-      call.companyId
-        ? db.select().from(companiesTable).where(eq(companiesTable.id, call.companyId)).then((r) => r[0] ?? null)
-        : Promise.resolve(null),
-      call.sellSideCompanyId
-        ? db.select().from(companiesTable).where(eq(companiesTable.id, call.sellSideCompanyId)).then((r) => r[0] ?? null)
-        : Promise.resolve(null),
-    ]);
-
-    // 1. Transcribe audio with OpenAI Whisper
-    const audioBuffer = req.file.buffer;
-    const tmpFile = path.join(os.tmpdir(), `audio-${randomUUID()}.webm`);
-    fs.writeFileSync(tmpFile, audioBuffer);
-
-    let userTranscript = "";
-    try {
-      const file = fs.createReadStream(tmpFile);
-      const transcription = await openai.audio.transcriptions.create({
-        model: "gpt-4o-mini-transcribe",
-        file: file as any,
-        response_format: "json",
-      });
-      userTranscript = transcription.text;
-    } finally {
-      try { fs.unlinkSync(tmpFile); } catch { /* ignore */ }
-    }
-
-    if (!userTranscript.trim()) {
-      res.status(400).json({ error: "Could not transcribe audio" });
-      return;
-    }
-
+async function runTurn(
+  id: number,
+  call: typeof callsTable.$inferSelect,
+  scenario: typeof scenariosTable.$inferSelect,
+  company: typeof companiesTable.$inferSelect | null,
+  sellSideCompany: typeof companiesTable.$inferSelect | null,
+  userTranscript: string,
+) {
     // 2. Save user turn
     const [userTurn] = await db
       .insert(turnsTable)
@@ -420,15 +375,19 @@ router.post("/:id/speak", requireAuth, upload.single("audio"), async (req, res) 
       systemPrompt = systemPrompt + deepQuestionsContext;
     }
 
-    const claudeResponse = await anthropic.messages.create({
-      model: "claude-opus-4-7",
-      max_tokens: 8192,
-      system: systemPrompt,
-      messages,
-    });
-
-    const prospectText =
-      claudeResponse.content[0]?.type === "text" ? claudeResponse.content[0].text : "...";
+    let prospectText: string;
+    if (DEMO_AI) {
+      prospectText = scriptedReply(history, company?.painPoints as string[] | undefined);
+    } else {
+      const claudeResponse = await anthropic.messages.create({
+        model: "claude-opus-4-7",
+        max_tokens: 8192,
+        system: systemPrompt,
+        messages,
+      });
+      prospectText =
+        claudeResponse.content[0]?.type === "text" ? claudeResponse.content[0].text : "...";
+    }
 
     // Check if Claude indicated call end
     const callEnded =
@@ -467,12 +426,108 @@ router.post("/:id/speak", requireAuth, upload.single("audio"), async (req, res) 
         .where(eq(callsTable.id, id));
     }
 
-    res.json({
+    return {
       userTurn: formatTurn(userTurn),
       prospectTurn: formatTurn(prospectTurn),
       audioUrl,
       callEnded,
-    });
+    };
+}
+
+// POST /api/calls/:id/say: typed turn
+router.post("/:id/say", requireAuth, async (req, res) => {
+  try {
+    const { userId } = req as AuthenticatedRequest;
+    const id = parseInt(String(req.params.id));
+    const text = String(req.body?.text ?? "").trim().slice(0, 1000);
+    if (!text) {
+      res.status(400).json({ error: "text is required" });
+      return;
+    }
+    const [call] = await db
+      .select()
+      .from(callsTable)
+      .where(and(eq(callsTable.id, id), eq(callsTable.userId, userId)));
+    if (!call || call.status !== "active") {
+      res.status(404).json({ error: "Active call not found" });
+      return;
+    }
+    const [scenario, company, sellSideCompany] = await Promise.all([
+      db.select().from(scenariosTable).where(eq(scenariosTable.id, call.scenarioId)).then((r) => r[0]),
+      call.companyId
+        ? db.select().from(companiesTable).where(eq(companiesTable.id, call.companyId)).then((r) => r[0] ?? null)
+        : Promise.resolve(null),
+      call.sellSideCompanyId
+        ? db.select().from(companiesTable).where(eq(companiesTable.id, call.sellSideCompanyId)).then((r) => r[0] ?? null)
+        : Promise.resolve(null),
+    ]);
+    res.json(await runTurn(id, call, scenario, company, sellSideCompany, text));
+  } catch (err) {
+    req.log.error({ err }, "Failed to process typed turn");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// POST /api/calls/:id/speak — push-to-talk audio turn
+router.post("/:id/speak", requireAuth, upload.single("audio"), async (req, res) => {
+  try {
+    const { userId } = req as AuthenticatedRequest;
+    const id = parseInt(String(req.params.id));
+
+    if (DEMO_AI) {
+      res.status(400).json({ error: "Voice needs API keys. Type your line instead." });
+      return;
+    }
+
+    if (!req.file) {
+      res.status(400).json({ error: "audio file is required" });
+      return;
+    }
+
+    const [call] = await db
+      .select()
+      .from(callsTable)
+      .where(and(eq(callsTable.id, id), eq(callsTable.userId, userId)));
+
+    if (!call || call.status !== "active") {
+      res.status(404).json({ error: "Active call not found" });
+      return;
+    }
+
+    const [scenario, company, sellSideCompany] = await Promise.all([
+      db.select().from(scenariosTable).where(eq(scenariosTable.id, call.scenarioId)).then((r) => r[0]),
+      call.companyId
+        ? db.select().from(companiesTable).where(eq(companiesTable.id, call.companyId)).then((r) => r[0] ?? null)
+        : Promise.resolve(null),
+      call.sellSideCompanyId
+        ? db.select().from(companiesTable).where(eq(companiesTable.id, call.sellSideCompanyId)).then((r) => r[0] ?? null)
+        : Promise.resolve(null),
+    ]);
+
+    // 1. Transcribe audio with OpenAI Whisper
+    const audioBuffer = req.file.buffer;
+    const tmpFile = path.join(os.tmpdir(), `audio-${randomUUID()}.webm`);
+    fs.writeFileSync(tmpFile, audioBuffer);
+
+    let userTranscript = "";
+    try {
+      const file = fs.createReadStream(tmpFile);
+      const transcription = await openai.audio.transcriptions.create({
+        model: "gpt-4o-mini-transcribe",
+        file: file as any,
+        response_format: "json",
+      });
+      userTranscript = transcription.text;
+    } finally {
+      try { fs.unlinkSync(tmpFile); } catch { /* ignore */ }
+    }
+
+    if (!userTranscript.trim()) {
+      res.status(400).json({ error: "Could not transcribe audio" });
+      return;
+    }
+
+    res.json(await runTurn(id, call, scenario, company, sellSideCompany, userTranscript));
   } catch (err) {
     req.log.error({ err }, "Failed to process speak turn");
     res.status(500).json({ error: "Internal server error" });
@@ -594,32 +649,36 @@ ${transcriptText}
 
 Evaluate this call and respond with JSON only, no other text.`;
 
-  const response = await anthropic.messages.create({
-    model: "claude-opus-4-7",
-    max_tokens: 8192,
-    system: coachSystemPrompt,
-    messages: [{ role: "user", content: evaluationMessage }],
-  });
-
-  const responseText = response.content[0]?.type === "text" ? response.content[0].text : "";
-
-  // Parse JSON (handle markdown code blocks)
   let evaluation: Record<string, unknown>;
-  try {
-    const jsonMatch = responseText.match(/```json\n?([\s\S]*?)\n?```/) ||
-      responseText.match(/```\n?([\s\S]*?)\n?```/);
-    const jsonStr = jsonMatch ? jsonMatch[1] : responseText.trim();
-    evaluation = JSON.parse(jsonStr);
-  } catch {
-    // Retry once
-    const retryResponse = await anthropic.messages.create({
+  if (DEMO_AI) {
+    evaluation = scoreTranscript(turns);
+  } else {
+    const response = await anthropic.messages.create({
       model: "claude-opus-4-7",
       max_tokens: 8192,
-      system: coachSystemPrompt + "\n\nCRITICAL: Respond with ONLY valid JSON, absolutely no other text.",
+      system: coachSystemPrompt,
       messages: [{ role: "user", content: evaluationMessage }],
     });
-    const retryText = retryResponse.content[0]?.type === "text" ? retryResponse.content[0].text : "{}";
-    evaluation = JSON.parse(retryText.trim());
+
+    const responseText = response.content[0]?.type === "text" ? response.content[0].text : "";
+
+    // Parse JSON (handle markdown code blocks)
+    try {
+      const jsonMatch = responseText.match(/```json\n?([\s\S]*?)\n?```/) ||
+        responseText.match(/```\n?([\s\S]*?)\n?```/);
+      const jsonStr = jsonMatch ? jsonMatch[1] : responseText.trim();
+      evaluation = JSON.parse(jsonStr);
+    } catch {
+      // Retry once
+      const retryResponse = await anthropic.messages.create({
+        model: "claude-opus-4-7",
+        max_tokens: 8192,
+        system: coachSystemPrompt + "\n\nCRITICAL: Respond with ONLY valid JSON, absolutely no other text.",
+        messages: [{ role: "user", content: evaluationMessage }],
+      });
+      const retryText = retryResponse.content[0]?.type === "text" ? retryResponse.content[0].text : "{}";
+      evaluation = JSON.parse(retryText.trim());
+    }
   }
 
   // Save score
