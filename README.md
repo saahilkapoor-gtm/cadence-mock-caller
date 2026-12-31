@@ -1,6 +1,6 @@
 # Cadence: mock sales call simulator
 
-**[Try the live demo](https://saahilkapoorr.github.io/demos/cadence/)** (no login, made-up data, saved only in your browser)
+**[Try the live demo](https://saahilkapoor-gtm.github.io/demos/cadence/)** (no login, made-up data, saved only in your browser)
 
 The live demo is a separate browser version of the idea: set it up for your company, type your lines, and get feedback from simple word rules. Its prospect is scripted and no model is called. The app in this repo is described below.
 
@@ -13,7 +13,7 @@ Practice cold calls by voice against an AI prospect, then get coaching feedback 
 Leave the Clerk and AI keys empty and Cadence runs in demo mode: you are signed in as a demo rep, you type your lines, the prospect is scripted, and the score comes from simple rules over what you wrote. No model is called. You only need PostgreSQL.
 
 ```bash
-git clone https://github.com/saahilkapoorr/cadence-mock-caller.git
+git clone https://github.com/saahilkapoor-gtm/cadence-mock-caller.git
 cd cadence-mock-caller
 pnpm install
 docker compose up -d
@@ -35,7 +35,7 @@ pnpm dev
 This needs your own accounts for sign-in and AI: [Clerk](https://clerk.com), [Anthropic](https://console.anthropic.com), [OpenAI](https://platform.openai.com) and, optionally, [ElevenLabs](https://elevenlabs.io). You also need Node.js 22.9+, [pnpm](https://pnpm.io/installation) and PostgreSQL (Docker Compose file included). Unix shell (macOS, Linux, or WSL).
 
 ```bash
-git clone https://github.com/saahilkapoorr/cadence-mock-caller.git
+git clone https://github.com/saahilkapoor-gtm/cadence-mock-caller.git
 cd cadence-mock-caller
 pnpm install
 docker compose up -d
