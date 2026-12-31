@@ -4,9 +4,9 @@
 
 The live demo is a separate browser version of the idea: set it up for your company, type your lines, and get feedback from simple word rules. Its prospect is scripted and no model is called. The app in this repo is described below.
 
-Practice cold calls by voice against an AI prospect, then get coaching feedback after each call.
+![Screenshot of the live demo](https://saahilkapoor-gtm.github.io/images/cadence.png)
 
-![Walkthrough: pick a scenario, run the call, read the score](docs/demo.gif)
+Practice cold calls by voice against an AI prospect, then get coaching feedback after each call.
 
 ## Try it with no keys
 
