@@ -2,7 +2,7 @@
 
 **[Try the live demo](https://saahilkapoor-gtm.github.io/demos/cadence/)** (no login, made-up data, saved only in your browser)
 
-The live demo is a separate browser version of the idea: set it up for your company, type your lines, and get feedback from simple word rules. Its prospect is scripted and no model is called. The app in this repo is described below.
+The live demo is a separate browser version of the idea: set it up for your company, type your lines, and get feedback from simple word rules. The call follows a script. With AI on, a small open model run on Cloudflare words the prospect's replies and gives a second opinion on your lines, with the script and word rules as the fallback. The app in this repo is described below.
 
 ![Screenshot of the live demo](https://saahilkapoor-gtm.github.io/images/cadence.png)
 
